@@ -387,53 +387,57 @@ html,body{max-width:100%;overflow-x:hidden}
 }
 
 
-/* Compact premium property page refinement */
-#properties #listings{min-height:150px;padding:27px 28px;display:flex;align-items:center;background:radial-gradient(ellipse at 82% 25%,#8b682c55,transparent 38%),linear-gradient(112deg,#17140f 0%,#11100e 58%,#242018 100%);border:1px solid #574323;border-radius:17px;box-shadow:0 12px 32px #0005}
-#properties #listings:before{content:none}
-#properties #listings:after{width:210px;height:210px;right:5%;top:-125px;border-color:#d6ad5230;box-shadow:0 0 0 22px #d6ad5209,0 0 0 46px #d6ad5207}
-#properties #listings .eyebrow{color:#e0bb68;letter-spacing:2.1px;font-size:10px;font-weight:800;margin-bottom:9px}
-#properties #listings h2{font:clamp(26px,3.4vw,36px) Georgia,serif;margin:0;color:#fff5df}
-#properties .property-banner-subtitle{margin:8px 0 0;color:#c3b9a7;font-size:13px;line-height:1.5}
-#properties .property-search-tools{grid-template-columns:minmax(180px,2fr) minmax(130px,1fr) minmax(125px,1fr) auto;gap:7px;padding:9px;margin:14px 0 9px;border-radius:13px}
-#properties .search,#properties .search-select{min-height:40px;height:40px;padding:8px 10px;font-size:12px;border-radius:8px}
-#properties .property-search-tools .btn{min-height:40px;height:40px;padding:8px 12px;font-size:12px;border-radius:8px}
-#properties .filters{margin:9px 2px 6px;gap:7px}
-#properties .filters .btn{min-width:72px;padding:7px 14px;font-size:11px}
-#properties .property-result-count{margin:10px 3px;font-size:11px}
-#properties .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
-#properties .property{border-radius:13px}
-#properties .photo{height:148px;padding:11px}
-#properties .photo span{font-size:9px;padding:5px 8px}
-#properties .propbody{padding:12px}
-#properties .propbody h3{font-size:18px;line-height:1.25;margin-bottom:6px}
-#properties .location{font-size:11px;line-height:1.4}
-#properties .meta{font-size:11px;margin:10px 0;padding:9px 0;gap:5px}
-#properties .price{font-size:14px}
-#properties .cardactions{gap:6px}
-#properties .cardactions button{min-height:36px;padding:7px 8px;font-size:11px}
-@media(min-width:761px) and (max-width:1100px){
+
+/* Property page: real building-photo banner and smaller listing cards */
+#properties #listings{
+ min-height:176px;padding:30px 32px;display:flex;align-items:center;
+ position:relative;overflow:hidden;border:1px solid #6c542d;border-radius:17px;
+ background-image:linear-gradient(90deg,rgba(5,13,32,.98) 0%,rgba(5,16,39,.9) 38%,rgba(5,16,39,.18) 100%),url('https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1800&q=85');
+ background-size:cover;background-position:center 53%;
+ box-shadow:0 12px 32px #0006
+}
+#properties #listings:after{content:"";position:absolute;inset:0 auto 0 0;width:5px;background:linear-gradient(#f5d77e,#a87928);pointer-events:none}
+#properties #listings .eyebrow{color:#f0ca69;letter-spacing:2px;font-size:10px;font-weight:800;margin-bottom:10px}
+#properties #listings h2{font:clamp(28px,3.5vw,38px) Georgia,serif;color:#fff5df;margin:0;text-shadow:0 2px 12px #0008}
+#properties .property-banner-subtitle{margin:8px 0 0;color:#e1e6f0;font-size:13px;line-height:1.5}
+#properties .property-search-tools{grid-template-columns:minmax(160px,2fr) minmax(125px,1fr) minmax(115px,1fr) auto;gap:6px;padding:8px;margin:12px 0 8px;border-radius:12px}
+#properties .search,#properties .search-select{height:37px;min-height:37px;padding:7px 9px;font-size:11px;border-radius:8px}
+#properties .property-search-tools .btn{height:37px;min-height:37px;padding:6px 10px;font-size:11px;border-radius:8px}
+#properties .filters{margin:8px 2px 5px;gap:6px}
+#properties .filters .btn{min-width:66px;padding:6px 12px;font-size:10px}
+#properties .property-result-count{font-size:10px;margin:8px 3px}
+#properties .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}
+#properties .property{border-radius:11px}
+#properties .photo{height:118px;padding:9px}
+#properties .photo span{font-size:9px;padding:4px 7px}
+#properties .propbody{padding:10px}
+#properties .propbody h3{font-size:16px;line-height:1.2;margin:0 0 5px}
+#properties .location{font-size:10px;line-height:1.35}
+#properties .meta{font-size:10px;margin:8px 0;padding:7px 0;gap:4px}
+#properties .price{font-size:13px}
+#properties .cardactions{gap:5px}
+#properties .cardactions button{min-height:32px;padding:5px 6px;font-size:10px;border-radius:7px}
+@media(min-width:761px) and (max-width:1050px){
  #properties .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
- #properties .property-search-tools{grid-template-columns:minmax(160px,2fr) minmax(115px,1fr) minmax(110px,1fr) auto}
 }
 @media(max-width:760px){
- #properties #listings{min-height:132px;padding:21px 18px;margin:8px 0 13px}
+ #properties #listings{min-height:142px;padding:22px 18px;background-position:62% center}
  #properties #listings h2{font-size:27px}
- #properties .property-banner-subtitle{font-size:11px}
- #properties .property-search-tools{grid-template-columns:1fr 1fr;padding:8px;gap:7px}
- #properties .property-search-tools .search{grid-column:1/-1}
- #properties .property-search-tools .btn{grid-column:1/-1;width:100%}
- #properties .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
- #properties .photo{height:125px}
- #properties .propbody{padding:10px}
- #properties .propbody h3{font-size:16px}
- #properties .meta{font-size:10px;flex-wrap:wrap}
- #properties .cardactions button{font-size:10px;padding:6px 5px}
-}
-@media(max-width:420px){
- #properties .grid{grid-template-columns:1fr}
- #properties .photo{height:175px}
- #properties .property-search-tools{grid-template-columns:1fr 1fr}
+ #properties .property-banner-subtitle{font-size:11px;max-width:230px}
+ #properties .property-search-tools{grid-template-columns:1fr 1fr;padding:7px;gap:6px}
  #properties .property-search-tools .search,#properties .property-search-tools .btn{grid-column:1/-1}
+ #properties .property-search-tools .btn{width:100%}
+ #properties .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ #properties .photo{height:105px}
+ #properties .propbody{padding:8px}
+ #properties .propbody h3{font-size:14px}
+ #properties .location,#properties .meta{font-size:9px}
+ #properties .price{font-size:12px}
+ #properties .cardactions button{font-size:9px;min-height:30px}
+}
+@media(max-width:390px){
+ #properties .grid{grid-template-columns:1fr}
+ #properties .photo{height:150px}
 }
 
 </style>
