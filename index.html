@@ -290,6 +290,24 @@ html.pz-auth-pending #sideMenu{pointer-events:none!important}
  .pz-profile-info .profile-row span,.pz-profile-info .profile-row strong{font-size:14px}
  .pz-profile-pin{padding:15px}
 }
+
+/* Dedicated premium Withdraw PIN setup */
+.pz-withdraw-pin-page{max-width:650px;margin:0 auto;padding:22px 12px}
+.pz-withdraw-pin-card{position:relative;max-width:520px;margin:12px auto;padding:34px 30px 26px;text-align:center;border:1px solid #9a793d;border-radius:24px;background:radial-gradient(ellipse at 50% 0%,#49371b 0,#201a11 38%,#101010 78%);box-shadow:0 0 28px #d9b45a22,inset 0 0 24px #d9b45a0d;overflow:hidden}
+.pz-withdraw-pin-card:before{content:"";position:absolute;inset:8px;border:1px solid #d5ad5540;border-radius:18px;pointer-events:none}
+.pz-pin-emblem{display:grid;place-items:center;width:66px;height:66px;margin:0 auto 14px;border:2px solid #e1bf70;border-radius:50%;background:linear-gradient(145deg,#58401b,#171109);color:#ffe5a0;font-size:34px;box-shadow:0 0 0 6px #d6ad5220,0 0 24px #d6ad5250}
+.pz-pin-kicker{color:#d8bd7e;font-size:11px;letter-spacing:4px;font-weight:700}
+.pz-withdraw-pin-card h2{margin:8px 0 10px;color:#f7dfa0;font:600 28px Georgia,serif}
+.pz-pin-description{max-width:390px;margin:0 auto 24px;color:#c6bda8;font-size:14px;line-height:1.7}
+.pz-pin-form{text-align:left;position:relative;z-index:1}
+.pz-pin-form label{display:block;margin:14px 0 7px;color:#e8d49f;font-size:13px;font-weight:700}
+.pz-pin-form input{display:block;width:100%;min-height:52px;padding:12px 16px;border:1px solid #806638;border-radius:12px;background:#0b0b0b;color:#fff0c4;font-size:20px;letter-spacing:7px;text-align:center;outline:none;box-shadow:inset 0 2px 10px #000}
+.pz-pin-form input:focus{border-color:#f0ce78;box-shadow:0 0 0 3px #d6ad5225}
+.pz-pin-form input::placeholder{color:#776b50;letter-spacing:7px}
+.pz-pin-form button{width:100%;margin-top:22px;min-height:50px;border:1px solid #ffe4a0;border-radius:12px;background:linear-gradient(135deg,#f3d88e,#b17b29);color:#211606;font-weight:800;font-size:15px;box-shadow:0 0 18px #d6ad5230}
+.pz-withdraw-pin-card #transactionPinStatus{min-height:20px;margin:12px 0 0}
+.pz-pin-back{position:relative;z-index:1;margin-top:12px;padding:9px 14px;border:1px solid #6d5937;border-radius:10px;background:#17130d;color:#e7d4a3}
+@media(max-width:600px){.pz-withdraw-pin-page{padding:12px 4px}.pz-withdraw-pin-card{padding:28px 18px 22px;border-radius:20px}.pz-withdraw-pin-card h2{font-size:24px}}
 </style>
 </head>
 <body>
@@ -534,20 +552,21 @@ html.pz-auth-pending #sideMenu{pointer-events:none!important}
 <div id="profileProperties" class="panel profile-pane hidden"><h3>My Properties</h3><p class="muted">You have not added any properties yet. Property submission will be available after the member listing feature is enabled.</p><button class="btn" onclick="showView('home')">Browse properties</button></div>
 <div class="profile-logout"><button class="btn" onclick="logout()">↪ Log out</button></div>
 </section>
-<section id="withdrawPinSetup" class="view">
- <div class="panel pz-profile-pin" style="max-width:620px;margin:28px auto">
-  <div class="eyebrow">ACCOUNT SECURITY</div>
-  <div class="profile-title"><span>⌑</span><h2>Withdraw PIN Setup</h2></div>
-  <p class="muted">Withdraw করার আগে ব্যবহারের জন্য ৬ সংখ্যার PIN সেট করুন।</p>
-  <form onsubmit="saveTransactionPin(event)">
-   <label for="newTransactionPin">New 6-digit PIN</label>
-   <input id="newTransactionPin" class="search" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="new-password" required placeholder="Enter 6 digits">
-   <label for="confirmTransactionPin">Confirm PIN</label>
-   <input id="confirmTransactionPin" class="search" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="new-password" required placeholder="Re-enter 6 digits">
-   <button class="btn primary" type="submit">Save PIN</button>
+<section id="withdrawPinSetup" class="view pz-withdraw-pin-page">
+ <div class="pz-withdraw-pin-card">
+  <div class="pz-pin-emblem">⌑</div>
+  <div class="pz-pin-kicker">ACCOUNT SECURITY</div>
+  <h2>Withdraw PIN Setup</h2>
+  <p class="pz-pin-description">টাকা তোলার অনুরোধ নিরাপদ রাখতে একটি ৬ সংখ্যার গোপন PIN সেট করুন।</p>
+  <form onsubmit="saveTransactionPin(event)" class="pz-pin-form">
+   <label for="newTransactionPin">নতুন ৬ সংখ্যার PIN</label>
+   <input id="newTransactionPin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="new-password" required placeholder="••••••">
+   <label for="confirmTransactionPin">আবার PIN লিখুন</label>
+   <input id="confirmTransactionPin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="new-password" required placeholder="••••••">
+   <button class="btn primary" type="submit">✓  PIN সংরক্ষণ করুন</button>
   </form>
   <p id="transactionPinStatus" class="wallet-status" role="status"></p>
-  <button class="btn ghost" type="button" style="margin-top:12px" onclick="showView('profile')">← Back to Profile</button>
+  <button class="pz-pin-back" type="button" onclick="showView('profile')">← প্রোফাইলে ফিরে যান</button>
  </div>
 </section>
 
