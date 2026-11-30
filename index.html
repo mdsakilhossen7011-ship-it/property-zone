@@ -386,6 +386,56 @@ html,body{max-width:100%;overflow-x:hidden}
  #properties .propbody h3{font-size:22px}
 }
 
+
+/* Compact premium property page refinement */
+#properties #listings{min-height:150px;padding:27px 28px;display:flex;align-items:center;background:radial-gradient(ellipse at 82% 25%,#8b682c55,transparent 38%),linear-gradient(112deg,#17140f 0%,#11100e 58%,#242018 100%);border:1px solid #574323;border-radius:17px;box-shadow:0 12px 32px #0005}
+#properties #listings:before{content:none}
+#properties #listings:after{width:210px;height:210px;right:5%;top:-125px;border-color:#d6ad5230;box-shadow:0 0 0 22px #d6ad5209,0 0 0 46px #d6ad5207}
+#properties #listings .eyebrow{color:#e0bb68;letter-spacing:2.1px;font-size:10px;font-weight:800;margin-bottom:9px}
+#properties #listings h2{font:clamp(26px,3.4vw,36px) Georgia,serif;margin:0;color:#fff5df}
+#properties .property-banner-subtitle{margin:8px 0 0;color:#c3b9a7;font-size:13px;line-height:1.5}
+#properties .property-search-tools{grid-template-columns:minmax(180px,2fr) minmax(130px,1fr) minmax(125px,1fr) auto;gap:7px;padding:9px;margin:14px 0 9px;border-radius:13px}
+#properties .search,#properties .search-select{min-height:40px;height:40px;padding:8px 10px;font-size:12px;border-radius:8px}
+#properties .property-search-tools .btn{min-height:40px;height:40px;padding:8px 12px;font-size:12px;border-radius:8px}
+#properties .filters{margin:9px 2px 6px;gap:7px}
+#properties .filters .btn{min-width:72px;padding:7px 14px;font-size:11px}
+#properties .property-result-count{margin:10px 3px;font-size:11px}
+#properties .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+#properties .property{border-radius:13px}
+#properties .photo{height:148px;padding:11px}
+#properties .photo span{font-size:9px;padding:5px 8px}
+#properties .propbody{padding:12px}
+#properties .propbody h3{font-size:18px;line-height:1.25;margin-bottom:6px}
+#properties .location{font-size:11px;line-height:1.4}
+#properties .meta{font-size:11px;margin:10px 0;padding:9px 0;gap:5px}
+#properties .price{font-size:14px}
+#properties .cardactions{gap:6px}
+#properties .cardactions button{min-height:36px;padding:7px 8px;font-size:11px}
+@media(min-width:761px) and (max-width:1100px){
+ #properties .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #properties .property-search-tools{grid-template-columns:minmax(160px,2fr) minmax(115px,1fr) minmax(110px,1fr) auto}
+}
+@media(max-width:760px){
+ #properties #listings{min-height:132px;padding:21px 18px;margin:8px 0 13px}
+ #properties #listings h2{font-size:27px}
+ #properties .property-banner-subtitle{font-size:11px}
+ #properties .property-search-tools{grid-template-columns:1fr 1fr;padding:8px;gap:7px}
+ #properties .property-search-tools .search{grid-column:1/-1}
+ #properties .property-search-tools .btn{grid-column:1/-1;width:100%}
+ #properties .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ #properties .photo{height:125px}
+ #properties .propbody{padding:10px}
+ #properties .propbody h3{font-size:16px}
+ #properties .meta{font-size:10px;flex-wrap:wrap}
+ #properties .cardactions button{font-size:10px;padding:6px 5px}
+}
+@media(max-width:420px){
+ #properties .grid{grid-template-columns:1fr}
+ #properties .photo{height:175px}
+ #properties .property-search-tools{grid-template-columns:1fr 1fr}
+ #properties .property-search-tools .search,#properties .property-search-tools .btn{grid-column:1/-1}
+}
+
 </style>
 <style>
 #pzMaintenanceScreen{position:fixed;inset:0;z-index:2147483000;display:none;align-items:center;justify-content:center;padding:24px;background:radial-gradient(ellipse at top,#1d2938 0%,#090d14 65%);color:#f5f7fb;text-align:center;font-family:Inter,system-ui,Arial,sans-serif}#pzMaintenanceScreen .pz-maint-card{width:min(560px,100%);padding:34px 26px;border:1px solid #3a4657;border-radius:20px;background:#101722;box-shadow:0 24px 80px #0008}#pzMaintenanceScreen .pz-maint-icon{font-size:42px;margin-bottom:12px}#pzMaintenanceScreen h1{margin:0 0 12px;font-size:clamp(25px,5vw,36px)}#pzMaintenanceScreen p{margin:0;color:#bac5d3;line-height:1.8;white-space:pre-wrap}
@@ -595,7 +645,7 @@ html,body{max-width:100%;overflow-x:hidden}
  <div class="home-bottom-banner"><div><div class="eyebrow">READY TO GET STARTED?</div><h2>Your next opportunity could be one click away.</h2><p>Explore the latest property listings today.</p></div><button class="btn primary" onclick="showView('properties')">View properties ↗</button></div>
 </section>
 <section id="properties" class="view">
-<div id="listings" class="sectionhead"><div><div class="eyebrow">Verified listings only</div><h2>Available Properties</h2></div></div>
+<div id="listings" class="sectionhead"><div><div class="eyebrow">PROPERTY ZONE · PROPERTY COLLECTION</div><h2>Find Your Perfect Property</h2><p class="property-banner-subtitle">Explore selected homes, spaces and opportunities.</p></div></div>
 <div class="property-search-tools">
  <input class="search" id="search" type="search" placeholder="Search name, location, type, description or price…" aria-label="Search properties" oninput="renderProperties()">
  <select class="search-select" id="propertyTypeFilter" aria-label="Filter by property type" onchange="renderProperties()"><option value="All">All property types</option></select>
