@@ -1328,7 +1328,8 @@ async function registerWithEmail(){
   if(!/^[0-9]{6}$/.test(transactionPin))throw new Error('Transaction password must contain exactly 6 digits.');
   f=await getFirebase();
   if(ref&&ref.toUpperCase()!=='PZWYYMWLBZ'){const referral=await f.firestore.getDoc(f.firestore.doc(f.db,'referralCodes',ref.toUpperCase()));if(!referral.exists()||referral.data().active!==true)throw new Error('Referral code is invalid or inactive. Check the code and try again.');}
-  const transactionPinHash=await hashTransactionPin(transactionPin);\n  result=await f.createUserWithEmailAndPassword(f.auth,email,pw);
+  const transactionPinHash=await hashTransactionPin(transactionPin);
+  result=await f.createUserWithEmailAndPassword(f.auth,email,pw);
   result.user.pzUsername=username;await f.updateProfile(result.user,{displayName:fullName});
   const idToken=await result.user.getIdToken();
   try{await pzOtpRequest('complete-registration',{phone,verificationToken:window.pzOtpVerificationToken,idToken});}
@@ -1337,7 +1338,9 @@ async function registerWithEmail(){
   // Once the OTP Worker has attached the verified phone, keep that session active
   // even if optional member/profile synchronization encounters a temporary error.
   window.pzOtpVerifiedPhone='';window.pzOtpVerificationToken='';
-  currentUser=result.user;currentMemberStatus='active';authReady=true;\n  try{localStorage.setItem(transactionPinStorageKey(),JSON.stringify(transactionPinHash));}catch(pinSaveError){console.warn('Could not save the initial transaction PIN on this device:',pinSaveError);}\n  syncNavigation();updateDashboard();showView('home');
+  currentUser=result.user;currentMemberStatus='active';authReady=true;
+  try{localStorage.setItem(transactionPinStorageKey(),JSON.stringify(transactionPinHash));}catch(pinSaveError){console.warn('Could not save the initial transaction PIN on this device:',pinSaveError);}
+  syncNavigation();updateDashboard();showView('home');
   setStatus('Account created successfully. You are now logged in.');
   try{
    await ensureMemberProfile(f,result.user,ref,phone);
