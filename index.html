@@ -336,6 +336,16 @@ html,body{max-width:100%;overflow-x:hidden}
  #home .home-benefits{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 
+
+/* Small requested adjustment: brighter architectural towers, lifted slightly */
+#home .home-building{filter:brightness(1.32) drop-shadow(0 0 9px #65e5df66)}
+#home .home-building-back,#home .home-building-front{bottom:9px}
+#home .home-visual:after{bottom:9px;filter:brightness(1.22) drop-shadow(0 0 10px #e7c97855)}
+@media(max-width:760px){
+ #home .home-building-back,#home .home-building-front{bottom:7px}
+ #home .home-visual:after{bottom:7px}
+}
+
 </style>
 <style>
 #pzMaintenanceScreen{position:fixed;inset:0;z-index:2147483000;display:none;align-items:center;justify-content:center;padding:24px;background:radial-gradient(ellipse at top,#1d2938 0%,#090d14 65%);color:#f5f7fb;text-align:center;font-family:Inter,system-ui,Arial,sans-serif}#pzMaintenanceScreen .pz-maint-card{width:min(560px,100%);padding:34px 26px;border:1px solid #3a4657;border-radius:20px;background:#101722;box-shadow:0 24px 80px #0008}#pzMaintenanceScreen .pz-maint-icon{font-size:42px;margin-bottom:12px}#pzMaintenanceScreen h1{margin:0 0 12px;font-size:clamp(25px,5vw,36px)}#pzMaintenanceScreen p{margin:0;color:#bac5d3;line-height:1.8;white-space:pre-wrap}
