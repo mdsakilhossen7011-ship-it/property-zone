@@ -3028,6 +3028,11 @@ Object.assign(PZ_EN_TO_BN,{
  "An account already exists with this email using another sign-in method. Please sign in with that method first.":"এই ইমেইল দিয়ে অন্য পদ্ধতিতে আগে থেকেই একটি অ্যাকাউন্ট আছে। আগে সেই পদ্ধতিতে প্রবেশ করুন।"
 });
 
+Object.assign(PZ_EN_TO_BN,{
+ "Re-enter password":"পাসওয়ার্ড আবার লিখুন",
+ "Enter 6-digit code":"৬ সংখ্যার কোড লিখুন"
+});
+
 // Build reverse entries for every unambiguous forward translation so language switching also works on dynamically rendered text.
 const pzReverseCandidates=new Map();
 for(const [english,bangla] of Object.entries(PZ_EN_TO_BN)){
