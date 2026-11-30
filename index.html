@@ -475,7 +475,6 @@ html.pz-auth-pending #sideMenu{pointer-events:none!important}
       <label for="confirmTransactionPin">Confirm PIN</label>
       <input id="confirmTransactionPin" class="search" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="new-password" required placeholder="Re-enter 6 digits">
       <button class="btn primary" type="submit">Save PIN</button>
-      <button class="btn" type="button" onclick="forgotTransactionPin()" style="margin-top:8px">Forgot PIN?</button>
     </form>
     <p id="transactionPinStatus" class="wallet-status" role="status"></p>
   </div>
@@ -979,13 +978,6 @@ async function verifyTransactionPin(pin){
 }
 function refreshTransactionPinStatus(){
   const status=document.getElementById('transactionPinStatus');if(status)status.textContent='';
-}
-function forgotTransactionPin(){
-  if(!currentUser){pzShowToast('Please log in first.','error');return;}
-  if(!confirm('Forgot your Transaction PIN? You can set a new one now.'))return;
-  localStorage.removeItem(transactionPinStorageKey());
-  const form=document.querySelector('form[onsubmit="saveTransactionPin(event)"]');if(form)form.reset();
-  refreshTransactionPinStatus();pzShowToast('Old PIN cleared. Set a new 6-digit PIN.','success');
 }
 async function saveTransactionPin(event){
  event.preventDefault();const form=event.currentTarget,status=document.getElementById('transactionPinStatus'),newPin=document.getElementById('newTransactionPin')?.value||'',confirmPin=document.getElementById('confirmTransactionPin')?.value||'';
