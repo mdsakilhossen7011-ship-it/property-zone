@@ -21,6 +21,12 @@ button,input{font:inherit}.wrap{max-width:1400px;margin:auto;padding:26px}.top{d
 <div id="appView" class="hidden">
  <div class="wrap">
   <header class="top"><div class="brand"><div class="logo">P</div><div><h1>Wallet Operations</h1><p>Deposit &amp; Withdrawal Control Center</p></div></div><div class="top-actions"><button id="refreshBtn" class="btn outline">↻ Refresh</button><button id="logoutBtn" class="btn">Sign out</button></div></header>
+  <section class="column" style="margin-bottom:18px">
+   <div class="column-head"><div><h2>Registered Members</h2><div class="muted" style="font-size:11px;margin-top:4px">Google and email registrations saved in the members database</div></div><span class="tag">MEMBERS</span></div>
+   <div style="padding:13px 16px;border-bottom:1px solid var(--line)"><input id="memberSearch" type="search" placeholder="Search by name, email or 7-digit Member ID" autocomplete="off"></div>
+   <div id="memberCount" class="muted" style="padding:10px 16px;font-size:12px">Loading members…</div>
+   <div id="memberList" class="list" style="max-height:55vh"><div class="empty">Loading members…</div></div>
+  </section>
   <div class="summary">
    <div class="stat"><small>Pending deposits</small><strong id="pendingDeposits">0</strong></div>
    <div class="stat"><small>Pending withdrawals</small><strong id="pendingWithdrawals">0</strong></div>
@@ -44,7 +50,7 @@ const allowedAdmins={
  "bSOdvUtNO4Vxl3lJBuFA2xiREP53":"prologisinvest@gmail.com"
 };
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
-let activeUser=null,requests=[],filters={deposit:"pending",withdraw:"pending"},busy=new Set();
+let activeUser=null,requests=[],members=[],filters={deposit:"pending",withdraw:"pending"},busy=new Set();
 const $=id=>document.getElementById(id);
 const esc=value=>String(value??"—").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=n=>"৳"+Number(n||0).toLocaleString("en-BD",{maximumFractionDigits:2});
@@ -71,13 +77,39 @@ $("logoutBtn").addEventListener("click",()=>signOut(auth));
 $("refreshBtn").addEventListener("click",loadRequests);
 async function loadRequests(){
  if(!activeUser)return;
- $("appMessage").textContent="Refreshing requests…";
+ $("appMessage").textContent="Refreshing admin data…";
+ await Promise.all([loadMemberList(),loadWalletRequests()]);
+}
+async function loadWalletRequests(){
  try{
   const snap=await getDocs(collection(db,"propertyEnquiries"));
   requests=snap.docs.map(d=>({id:d.id,...d.data()})).filter(r=>r.requestType==="wallet-deposit"||r.requestType==="wallet-withdraw").sort((a,b)=>(b.createdAt?.toMillis?.()||0)-(a.createdAt?.toMillis?.()||0));
-  render();$("appMessage").textContent="Requests refreshed.";
- }catch(error){$("appMessage").textContent="Could not load requests: "+error.message;}
+  render();$("appMessage").textContent="Admin data refreshed.";
+ }catch(error){$("appMessage").textContent="Could not load wallet requests: "+error.message;}
 }
+async function loadMemberList(){
+ const list=$("memberList");if(!activeUser||!list)return;
+ list.innerHTML='<div class="empty">Loading registered members…</div>';
+ try{
+  const snap=await getDocs(collection(db,"members"));
+  members=snap.docs.map(d=>({id:d.id,...d.data()})).sort((x,y)=>(y.createdAt?.toMillis?.()||0)-(x.createdAt?.toMillis?.()||0));
+  renderMembers();
+ }catch(error){
+  $("memberCount").textContent="Member list could not be loaded.";
+  list.innerHTML='<div class="empty">Access denied or database error: '+esc(error.message)+'</div>';
+ }
+}
+function renderMembers(){
+ const q=String($("memberSearch")?.value||"").trim().toLowerCase(),list=$("memberList");
+ const filtered=members.filter(m=>[m.name,m.email,m.publicId,m.uid].some(v=>String(v||"").toLowerCase().includes(q)));
+ $("memberCount").textContent=filtered.length+" of "+members.length+" registered members";
+ if(!filtered.length){list.innerHTML='<div class="empty">No matching registered members found.</div>';return;}
+ list.innerHTML=filtered.map(m=>{
+  const when=m.createdAt?.toDate?m.createdAt.toDate().toLocaleString():"Registration date unavailable";
+  return '<article class="request"><div class="req-top"><div><h3>'+esc(m.name||"Member")+'</h3><div class="req-email">'+esc(m.email||"No email")+'</div></div><span class="tag">'+esc(m.status||"active")+'</span></div><div class="details">'+detail("Member ID",m.publicId||"Not assigned") + detail("Registered",when)+detail("Account UID",m.uid||m.id)+detail("Verified",m.accountVerified?"Yes":"Not confirmed")+'</div></article>';
+ }).join("");
+}
+$("memberSearch").addEventListener("input",renderMembers);
 function render(){
  const deposits=requests.filter(r=>r.requestType==="wallet-deposit"),withdrawals=requests.filter(r=>r.requestType==="wallet-withdraw");
  $("pendingDeposits").textContent=deposits.filter(r=>r.status==="pending").length;
