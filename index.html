@@ -557,16 +557,16 @@ html.pz-auth-pending #sideMenu{pointer-events:none!important}
   <div class="pz-pin-emblem">⌑</div>
   <div class="pz-pin-kicker">ACCOUNT SECURITY</div>
   <h2>Withdraw PIN Setup</h2>
-  <p class="pz-pin-description">টাকা তোলার অনুরোধ নিরাপদ রাখতে একটি ৬ সংখ্যার গোপন PIN সেট করুন।</p>
+  <p class="pz-pin-description">Set a secure 6-digit PIN for your withdrawal requests.</p>
   <form onsubmit="saveTransactionPin(event)" class="pz-pin-form">
-   <label for="newTransactionPin">নতুন ৬ সংখ্যার PIN</label>
+   <label for="newTransactionPin">New 6-digit PIN</label>
    <input id="newTransactionPin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="new-password" required placeholder="••••••">
-   <label for="confirmTransactionPin">আবার PIN লিখুন</label>
+   <label for="confirmTransactionPin">Confirm 6-digit PIN</label>
    <input id="confirmTransactionPin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="new-password" required placeholder="••••••">
-   <button class="btn primary" type="submit">✓  PIN সংরক্ষণ করুন</button>
+   <button class="btn primary" type="submit">✓  Save PIN</button>
   </form>
   <p id="transactionPinStatus" class="wallet-status" role="status"></p>
-  <button class="pz-pin-back" type="button" onclick="showView('profile')">← প্রোফাইলে ফিরে যান</button>
+  <button class="pz-pin-back" type="button" onclick="showView('profile')">← Back to Profile</button>
  </div>
 </section>
 
