@@ -337,33 +337,10 @@ html,body{max-width:100%;overflow-x:hidden}
 }
 
 
-/* Small requested adjustment: brighter architectural towers, lifted slightly */
-#home .home-building{filter:brightness(1.32) drop-shadow(0 0 9px #65e5df66)}
-#home .home-building-back,#home .home-building-front{bottom:9px}
-#home .home-visual:after{bottom:9px;filter:brightness(1.22) drop-shadow(0 0 10px #e7c97855)}
-@media(max-width:760px){
- #home .home-building-back,#home .home-building-front{bottom:7px}
- #home .home-visual:after{bottom:7px}
-}
 
 
-/* Corrected building artwork visibility and fill the empty visual area */
-#home .home-building{
- transform:translateY(-16px) skewY(-5deg) scale(1.035);
- filter:brightness(1.65) saturate(1.22) drop-shadow(0 0 12px #65e5df88);
-}
-#home .home-visual:after{
- transform:translateY(-16px) scale(1.035);
- filter:brightness(1.48) saturate(1.16) drop-shadow(0 0 14px #e7c97888);
-}
-#home .home-visual{opacity:1}
-@media(max-width:760px){
- #home .home-building{transform:translateY(-14px) skewY(-5deg) scale(1.04)}
- #home .home-visual:after{transform:translateY(-14px) scale(1.04)}
- #home .home-visual{opacity:.94}
- #home .home-building-back{height:73%}
- #home .home-building-front{height:52%}
-}
+
+
 
 </style>
 <style>
