@@ -342,6 +342,50 @@ html,body{max-width:100%;overflow-x:hidden}
 
 
 
+
+/* Premium property marketplace page */
+#properties{position:relative;padding-top:18px}
+#properties #listings{display:block;margin:10px 0 22px;padding:26px 28px;border:1px solid #4a3a20;border-radius:20px;background:radial-gradient(ellipse at 88% 0%,#49371c55,transparent 48%),linear-gradient(135deg,#171511,#0d0d0d 72%);box-shadow:0 18px 48px #0006;position:relative;overflow:hidden}
+#properties #listings:before{content:"CURATED PROPERTY COLLECTION";display:block;color:#d6ad52;font-size:10px;font-weight:800;letter-spacing:2.4px;margin-bottom:10px}
+#properties #listings:after{content:"";position:absolute;width:170px;height:170px;border:1px solid #d6ad5222;border-radius:50%;right:-65px;top:-90px;box-shadow:0 0 0 18px #d6ad5208,0 0 0 38px #d6ad5206;pointer-events:none}
+#properties #listings h2{font:clamp(28px,4vw,40px) Georgia,serif;letter-spacing:-.7px;color:#f6f0e4;margin:0}
+#properties .property-search-tools{display:grid;grid-template-columns:minmax(220px,2fr) minmax(145px,1fr) minmax(145px,1fr) auto;gap:10px;margin:18px 0 12px;padding:14px;border:1px solid #3b3020;border-radius:16px;background:linear-gradient(135deg,#171511,#101010)}
+#properties .search,#properties .search-select{min-height:48px;background:#090909;border:1px solid #514126;border-radius:10px;color:#f6f2e9;padding:12px 14px;outline:none;transition:border-color .2s,box-shadow .2s}
+#properties .search:focus,#properties .search-select:focus{border-color:#d6ad52;box-shadow:0 0 0 3px #d6ad5220}
+#properties .property-search-tools .btn{min-height:46px;white-space:nowrap}
+#properties .filters{gap:9px;margin:12px 2px 8px}
+#properties .filters .btn{min-width:92px;border-radius:30px;padding:9px 17px;background:#15130f}
+#properties .filters .btn.primary{background:linear-gradient(135deg,#e8c66e,#a87928);color:#171109;box-shadow:0 5px 18px #c3943a26}
+#properties .property-result-count{color:#bcb3a3;margin:15px 3px 12px;font-size:12px;letter-spacing:.2px}
+#properties .grid{gap:20px}
+#properties .property{background:linear-gradient(160deg,#1b1915,#101010 70%);border:1px solid #40331f;border-radius:17px;overflow:hidden;box-shadow:0 12px 30px #0005;transition:transform .22s,border-color .22s,box-shadow .22s}
+#properties .property:hover{transform:translateY(-5px);border-color:#b88d42;box-shadow:0 18px 38px #0008,0 0 0 1px #d6ad5215}
+#properties .photo{height:215px;background:linear-gradient(135deg,#554326,#171717);padding:15px}
+#properties .photo:after{background:linear-gradient(0deg,#080706d9 0%,#08070622 58%,transparent 100%)}
+#properties .photo span{background:#d6ad52;color:#171109;padding:6px 11px;border-radius:6px;text-transform:uppercase;letter-spacing:.7px;font-size:10px;box-shadow:0 4px 14px #0005}
+#properties .propbody{padding:18px}
+#properties .propbody h3{font:23px Georgia,serif;color:#f5eddd;line-height:1.25;margin:0 0 8px}
+#properties .location{color:#b9b0a1;line-height:1.5}
+#properties .meta{border-top:1px solid #3b3020;border-bottom:1px solid #3b3020;padding:12px 0;margin:14px 0;color:#c4bba9;gap:8px;flex-wrap:wrap}
+#properties .price{color:#f0cf7b;font-size:16px}
+#properties .cardactions{gap:9px}
+#properties .cardactions button{border-radius:9px;min-height:42px}
+@media(max-width:850px){#properties .property-search-tools{grid-template-columns:1fr 1fr}#properties .property-search-tools .search{grid-column:1/-1}#properties .property-search-tools .btn{grid-column:1/-1}}
+@media(max-width:640px){
+ #properties{padding-top:8px}
+ #properties #listings{padding:21px 18px;margin:8px 0 16px;border-radius:16px}
+ #properties #listings h2{font-size:30px}
+ #properties .property-search-tools{grid-template-columns:1fr;gap:9px;padding:11px;margin:12px 0;border-radius:14px}
+ #properties .property-search-tools .search{grid-column:auto}
+ #properties .property-search-tools .btn{grid-column:auto;width:100%}
+ #properties .filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ #properties .filters .btn{min-width:0;padding:9px 7px;font-size:12px}
+ #properties .grid{grid-template-columns:1fr;gap:15px}
+ #properties .photo{height:220px}
+ #properties .propbody{padding:16px}
+ #properties .propbody h3{font-size:22px}
+}
+
 </style>
 <style>
 #pzMaintenanceScreen{position:fixed;inset:0;z-index:2147483000;display:none;align-items:center;justify-content:center;padding:24px;background:radial-gradient(ellipse at top,#1d2938 0%,#090d14 65%);color:#f5f7fb;text-align:center;font-family:Inter,system-ui,Arial,sans-serif}#pzMaintenanceScreen .pz-maint-card{width:min(560px,100%);padding:34px 26px;border:1px solid #3a4657;border-radius:20px;background:#101722;box-shadow:0 24px 80px #0008}#pzMaintenanceScreen .pz-maint-icon{font-size:42px;margin-bottom:12px}#pzMaintenanceScreen h1{margin:0 0 12px;font-size:clamp(25px,5vw,36px)}#pzMaintenanceScreen p{margin:0;color:#bac5d3;line-height:1.8;white-space:pre-wrap}
