@@ -327,9 +327,7 @@ html.pz-auth-pending #sideMenu{pointer-events:none!important}
  <div class="panel form pz-register-card">
   <div class="pz-register-head"><div class="eyebrow">PROPERTY ZONE · MEMBER ACCESS</div><h2>Create your account</h2><p class="muted">Enter your details and verify your phone number to create an account.</p></div>
   <div class="pz-register-grid">
-   <label class="pz-field pz-field-wide"><span>User name</span><input id="regUsername" type="text" placeholder="Choose a username" autocomplete="username" minlength="3" maxlength="24" required></label>
-   <label class="pz-field"><span>First name</span><input id="regFirst" type="text" placeholder="First name" autocomplete="given-name" maxlength="60" required></label>
-   <label class="pz-field"><span>Last name</span><input id="regLast" type="text" placeholder="Last name" autocomplete="family-name" maxlength="60" required></label>
+   <label class="pz-field pz-field-wide"><span>Full Name</span><input id="regFullName" type="text" placeholder="Enter your full name" autocomplete="name" maxlength="120" required></label>
    <label class="pz-field pz-field-wide"><span>Email</span><input id="regEmail" type="email" placeholder="you@example.com" autocomplete="email" maxlength="120" required></label>
    <label class="pz-field pz-field-wide"><span>Phone number</span><div class="pz-phone-row"><span class="pz-country-code">🇧🇩 +880</span><input id="regPhone" type="tel" inputmode="tel" placeholder="01XXXXXXXXX" autocomplete="tel-national" maxlength="16" oninput="pzRegistrationPhoneChanged()" required></div><small>Enter your Bangladesh mobile number. OTP verification is required.</small></label>
    <label class="pz-field"><span>Password</span><input id="regPassword" type="password" placeholder="At least 8 characters" autocomplete="new-password" minlength="8" required></label>
@@ -1185,9 +1183,9 @@ function pzRegistrationPhoneChanged(){
  const send=document.getElementById('regSendOtp');if(send&&!send.dataset.cooldown)send.disabled=!normalized;
 }
 function validateRegistrationDetails(){
- const username=document.getElementById('regUsername').value.trim(),first=document.getElementById('regFirst').value.trim(),last=document.getElementById('regLast').value.trim(),email=document.getElementById('regEmail').value.trim(),phone=normalizePzBdPhone(document.getElementById('regPhone').value),pw=document.getElementById('regPassword').value,confirm=document.getElementById('regConfirm').value;
- if(!/^[a-zA-Z0-9_.-]{3,24}$/.test(username))throw new Error('User name must be 3–24 characters using letters, numbers, dot, dash or underscore.');
- if(!first||!last)throw new Error('Enter your first and last name.');
+ const fullName=document.getElementById('regFullName').value.trim().replace(/\s+/g,' '),email=document.getElementById('regEmail').value.trim(),phone=normalizePzBdPhone(document.getElementById('regPhone').value),pw=document.getElementById('regPassword').value,confirm=document.getElementById('regConfirm').value;
+ if(!fullName)throw new Error('Enter your full name.');
+ if(fullName.length>120)throw new Error('Full name must be 120 characters or fewer.');
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))throw new Error('Enter a valid email address.');
  if(!phone)throw new Error('Enter a valid Bangladesh mobile number.');
  if(pw.length<8)throw new Error('Password must be at least 8 characters.');
@@ -1261,9 +1259,10 @@ async function registerWithEmail(){
  if(createButton?.disabled)return;
  if(createButton){createButton.disabled=true;createButton.textContent='Creating account…';}
  try{
-  const username=document.getElementById('regUsername').value.trim(),first=document.getElementById('regFirst').value.trim(),last=document.getElementById('regLast').value.trim(),email=document.getElementById('regEmail').value.trim(),phone=normalizePzBdPhone(document.getElementById('regPhone').value),pw=document.getElementById('regPassword').value,confirm=document.getElementById('regConfirm').value,ref=(document.getElementById('regReferral').value.trim()||new URLSearchParams(location.search).get('ref')||'').trim();
-  if(!/^[a-zA-Z0-9_.-]{3,24}$/.test(username))throw new Error('User name must be 3–24 characters using letters, numbers, dot, dash or underscore.');
-  if(!first||!last)throw new Error('Enter your first and last name.');
+  const fullName=document.getElementById('regFullName').value.trim().replace(/\s+/g,' '),email=document.getElementById('regEmail').value.trim(),phone=normalizePzBdPhone(document.getElementById('regPhone').value),pw=document.getElementById('regPassword').value,confirm=document.getElementById('regConfirm').value,ref=(document.getElementById('regReferral').value.trim()||new URLSearchParams(location.search).get('ref')||'').trim();
+  if(!fullName)throw new Error('Enter your full name.');
+  if(fullName.length>120)throw new Error('Full name must be 120 characters or fewer.');
+  const username=(email.split('@')[0].toLowerCase().replace(/[^a-z0-9_.-]/g,'').slice(0,16)||'member')+'_'+phone.slice(-4);
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))throw new Error('Enter a valid email address.');
   if(!phone)throw new Error('Enter a valid Bangladesh mobile number.');
   if(window.pzOtpVerifiedPhone!==phone||!window.pzOtpVerificationToken)throw new Error('Please verify this mobile number with OTP first.');
@@ -1272,7 +1271,7 @@ async function registerWithEmail(){
   f=await getFirebase();
   if(ref&&ref.toUpperCase()!=='PZWYYMWLBZ'){const referral=await f.firestore.getDoc(f.firestore.doc(f.db,'referralCodes',ref.toUpperCase()));if(!referral.exists()||referral.data().active!==true)throw new Error('Referral code is invalid or inactive. Check the code and try again.');}
   result=await f.createUserWithEmailAndPassword(f.auth,email,pw);
-  result.user.pzUsername=username;await f.updateProfile(result.user,{displayName:first+' '+last});
+  result.user.pzUsername=username;await f.updateProfile(result.user,{displayName:fullName});
   const idToken=await result.user.getIdToken();
   try{await pzOtpRequest('complete-registration',{phone,verificationToken:window.pzOtpVerificationToken,idToken});}
   catch(attachError){try{await f.deleteUser(result.user)}catch(deleteError){console.error('Could not roll back incomplete registration:',deleteError)}throw attachError;}
@@ -3026,6 +3025,13 @@ Object.assign(PZ_EN_TO_BN,{
  "Your browser blocked the Google sign-in window. Allow pop-ups for this site and try again.":"আপনার ব্রাউজার গুগল দিয়ে প্রবেশের নতুন উইন্ডো আটকে দিয়েছে। এই ওয়েবসাইটের জন্য পপ-আপ চালু করে আবার চেষ্টা করুন।",
  "This website domain is not authorized in Firebase. Add the current domain in Authentication settings.":"এই ওয়েবসাইটের ডোমেইনটি ফায়ারবেসে অনুমোদিত নয়। Authentication সেটিংসে বর্তমান ডোমেইন যোগ করুন।",
  "An account already exists with this email using another sign-in method. Please sign in with that method first.":"এই ইমেইল দিয়ে অন্য পদ্ধতিতে আগে থেকেই একটি অ্যাকাউন্ট আছে। আগে সেই পদ্ধতিতে প্রবেশ করুন।"
+});
+
+Object.assign(PZ_EN_TO_BN,{
+ "Full Name":"পূর্ণ নাম",
+ "Enter your full name":"আপনার পূর্ণ নাম লিখুন",
+ "Enter your full name.":"আপনার পূর্ণ নাম লিখুন।",
+ "Full name must be 120 characters or fewer.":"পূর্ণ নাম ১২০ অক্ষরের বেশি হতে পারবে না।"
 });
 
 Object.assign(PZ_EN_TO_BN,{
