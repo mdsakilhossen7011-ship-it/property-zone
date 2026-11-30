@@ -469,17 +469,13 @@ html.pz-auth-pending #sideMenu{pointer-events:none!important}
 <button class="wallet-shortcut withdraw" type="button" onclick="showView('withdrawWallet')"><span class="wallet-shortcut-icon">↗</span><span class="wallet-shortcut-copy"><strong>Withdraw</strong><small>Request payout · BDT ৳</small></span></button></div>
   <div class="panel" style="max-width:760px;margin:18px auto">
     <div class="profile-title"><span>⌑</span><h3>Transaction PIN</h3></div>
-    <p class="muted">Set a 6-digit PIN. You will need it before submitting a withdrawal request. Use the current PIN when changing it.</p>
     <form onsubmit="saveTransactionPin(event)">
-      <div id="currentTransactionPinGroup" hidden>
-        <label for="currentTransactionPin">Current PIN</label>
-        <input id="currentTransactionPin" class="search" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="off" placeholder="Enter current 6-digit PIN">
-      </div>
       <label for="newTransactionPin">New 6-digit PIN</label>
       <input id="newTransactionPin" class="search" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="new-password" required placeholder="Enter 6 digits">
-      <label for="confirmTransactionPin">Confirm new PIN</label>
+      <label for="confirmTransactionPin">Confirm PIN</label>
       <input id="confirmTransactionPin" class="search" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="new-password" required placeholder="Re-enter 6 digits">
-      <button class="btn primary" type="submit">Save Transaction PIN</button>
+      <button class="btn primary" type="submit">Save PIN</button>
+      <button class="btn" type="button" onclick="forgotTransactionPin()" style="margin-top:8px">Forgot PIN?</button>
     </form>
     <p id="transactionPinStatus" class="wallet-status" role="status"></p>
   </div>
@@ -982,21 +978,23 @@ async function verifyTransactionPin(pin){
  const result=await hashTransactionPin(pin,saved.salt);return result.hash===saved.hash;
 }
 function refreshTransactionPinStatus(){
- const status=document.getElementById('transactionPinStatus');if(!status)return;
- const exists=!!getStoredTransactionPin(),group=document.getElementById('currentTransactionPinGroup'),oldInput=document.getElementById('currentTransactionPin');
- if(group)group.hidden=!exists;if(oldInput)oldInput.required=exists;
- status.textContent=exists?'A transaction PIN is already set. Enter your current PIN only if you want to change it.':'Set your first transaction PIN using the new PIN fields below. No current PIN is needed.';
+  const status=document.getElementById('transactionPinStatus');if(status)status.textContent='';
+}
+function forgotTransactionPin(){
+  if(!currentUser){pzShowToast('Please log in first.','error');return;}
+  if(!confirm('Forgot your Transaction PIN? You can set a new one now.'))return;
+  localStorage.removeItem(transactionPinStorageKey());
+  const form=document.querySelector('form[onsubmit="saveTransactionPin(event)"]');if(form)form.reset();
+  refreshTransactionPinStatus();pzShowToast('Old PIN cleared. Set a new 6-digit PIN.','success');
 }
 async function saveTransactionPin(event){
- event.preventDefault();const status=document.getElementById('transactionPinStatus'),oldPin=document.getElementById('currentTransactionPin')?.value||'',newPin=document.getElementById('newTransactionPin')?.value||'',confirmPin=document.getElementById('confirmTransactionPin')?.value||'';
+ event.preventDefault();const status=document.getElementById('transactionPinStatus'),newPin=document.getElementById('newTransactionPin')?.value||'',confirmPin=document.getElementById('confirmTransactionPin')?.value||'';
  if(!currentUser){pzActionStatus(status,'Please log in first.',true);return;}
  if(!/^[0-9]{6}$/.test(newPin)){pzActionStatus(status,'PIN must contain exactly 6 digits.',true);return;}
- if(newPin!==confirmPin){pzActionStatus(status,'The new PINs do not match.',true);return;}
+ if(newPin!==confirmPin){pzActionStatus(status,'PINs do not match.',true);return;}
  try{
-  const existing=getStoredTransactionPin();
-  if(existing&&!await verifyTransactionPin(oldPin)){pzActionStatus(status,'Current PIN is incorrect.',true);return;}
   const hashed=await hashTransactionPin(newPin);localStorage.setItem(transactionPinStorageKey(),JSON.stringify(hashed));
-  event.currentTarget.reset();refreshTransactionPinStatus();pzActionStatus(status,existing?'Transaction PIN changed successfully.':'Your first Transaction PIN has been set successfully.');
+  event.currentTarget.reset();refreshTransactionPinStatus();pzActionStatus(status,'Transaction PIN saved.');
  }catch(error){pzActionStatus(status,'Could not save PIN: '+error.message,true);}
 }
 async function submitWalletRequest(event,kind){
