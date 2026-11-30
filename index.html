@@ -229,6 +229,7 @@ html.pz-auth-pending #sideMenu{pointer-events:none!important}
 </style>
 <style>
 #pzMaintenanceScreen{position:fixed;inset:0;z-index:2147483000;display:none;align-items:center;justify-content:center;padding:24px;background:radial-gradient(ellipse at top,#1d2938 0%,#090d14 65%);color:#f5f7fb;text-align:center;font-family:Inter,system-ui,Arial,sans-serif}#pzMaintenanceScreen .pz-maint-card{width:min(560px,100%);padding:34px 26px;border:1px solid #3a4657;border-radius:20px;background:#101722;box-shadow:0 24px 80px #0008}#pzMaintenanceScreen .pz-maint-icon{font-size:42px;margin-bottom:12px}#pzMaintenanceScreen h1{margin:0 0 12px;font-size:clamp(25px,5vw,36px)}#pzMaintenanceScreen p{margin:0;color:#bac5d3;line-height:1.8;white-space:pre-wrap}
+  #pzToast{position:fixed;z-index:20000;top:calc(84px + env(safe-area-inset-top));left:50%;transform:translate(-50%,-14px);width:min(92vw,440px);padding:14px 16px 15px 48px;border:1px solid;border-radius:14px;box-shadow:0 16px 42px #0009;background:#102318;color:#c9f7d5;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .22s ease,transform .22s ease;line-height:1.45;font-size:14px;font-weight:700;overflow:hidden}#pzToast.show{opacity:1;visibility:visible;transform:translate(-50%,0)}#pzToast:before{content:'✓';position:absolute;left:15px;top:50%;transform:translateY(-50%);width:23px;height:23px;border-radius:50%;display:grid;place-items:center;background:#1d6a3c;color:#e5ffec;font-size:15px}#pzToast.error{background:#301417;border-color:#a6424d;color:#ffd3d5}#pzToast.error:before{content:'!';background:#922e3a;color:#fff}#pzToast .pz-toast-progress{position:absolute;left:0;bottom:0;height:3px;width:100%;background:currentColor;opacity:.7;transform-origin:left;animation:pzToastProgress 4s linear forwards}@keyframes pzToastProgress{from{transform:scaleX(1)}to{transform:scaleX(0)}}@media(max-width:480px){#pzToast{top:calc(78px + env(safe-area-inset-top));font-size:13px;padding:12px 13px 13px 43px}}
 </style>
 </head>
 <body>
@@ -523,6 +524,7 @@ html.pz-auth-pending #sideMenu{pointer-events:none!important}
 </section>
 <section id="referral" class="view"><div class="panel"><div class="eyebrow">PARTNER PROGRAM</div><h2>Refer &amp; Commission</h2><p class="muted">Share your personal referral link. Referral counts and commission balances will update after the referral records and payment rules are activated.</p><div class="dash-earnings"><div class="dash-earning-card"><span>Today's Earning</span><strong>৳0.00</strong><small>Confirmed commission only</small></div><div class="dash-earning-card"><span>Total Earning</span><strong>৳0.00</strong><small>Payments are not activated</small></div></div><div class="panel" style="margin:16px 0"><label for="myPublicMemberId">YOUR MEMBER ID</label><input id="myPublicMemberId" class="search" readonly value="Loading…"><label for="myReferralCode">YOUR REFERRAL CODE</label><input id="myReferralCode" class="search" readonly value="Loading…"><label for="myReferralLink">YOUR REFERRAL LINK</label><input id="myReferralLink" class="search" readonly value="Loading…"><button class="btn primary" type="button" onclick="copyReferralLink()">Copy referral link</button><p id="referralStatus" class="muted" role="status">Loading your referral details…</p></div><p class="notice">Only genuine referrals are counted. No commission is promised or payable until the program terms and eligible transactions are formally enabled.</p><button class="btn" onclick="showView('home')">Back to Home</button></div></section>
 <div id="globalStatus" class="status" role="status" aria-live="polite" style="display:none"></div>
+<div id="pzToast" role="status" aria-live="assertive" aria-atomic="true"></div>
 </main><footer>© 2026 Property Zone · Property marketplace · Verified listings only · Payments are not active.<span id="siteContactDetails" style="display:none;margin-left:8px"></span></footer>
 <script>
 (function(){
@@ -724,7 +726,7 @@ async function requestPropertyPurchase(propertyId,packageAmount){
   if(!p||!status)return;
   if(!currentUser){setStatus('Please log in to activate a package.',true);showView('login');return;}
   const allowed=[1000,2000,5000,10000,20000,50000];
-  if(!allowed.includes(Number(packageAmount))){status.textContent='Invalid package selected.';return;}
+  if(!allowed.includes(Number(packageAmount))){pzActionStatus(status,'Invalid package selected.',true);return;}
   const buttons=document.querySelectorAll('#propertyPackageList button');buttons.forEach(b=>b.disabled=true);
   status.textContent='Checking package and wallet balance…';
   try{
@@ -743,9 +745,9 @@ async function requestPropertyPurchase(propertyId,packageAmount){
     tx.update(walletRef,{depositBalanceBDT:Math.round((balance-amountBDT)*100)/100,lastPackagePurchaseId:packageRef.id,updatedAt:fs.serverTimestamp()});
     tx.set(packageRef,{uid:currentUser.uid,propertyId,propertyTitle:p.name,amountBDT,dailyRate:propertyDailyRate,hourlyRate:propertyDailyRate/24,termDays:30,maturityAt:new Date(Date.now()+30*24*60*60*1000),status:'active',startedAt:fs.serverTimestamp(),createdAt:fs.serverTimestamp()});
    });
-   status.textContent='Package of ৳'+Number(packageAmount).toLocaleString('en-US')+' activated successfully.';
+   pzActionStatus(status,'Package of ৳'+Number(packageAmount).toLocaleString('en-US')+' activated successfully.');
    await loadDashboardStats();await loadWalletAndEarnings();
-  }catch(e){status.textContent=e.message||'Could not activate package.';}
+  }catch(e){pzActionStatus(status,e.message||'Could not activate package.',true);}
   finally{buttons.forEach(b=>b.disabled=false);}
 }
 
@@ -958,35 +960,35 @@ function refreshTransactionPinStatus(){
 }
 async function saveTransactionPin(event){
  event.preventDefault();const status=document.getElementById('transactionPinStatus'),oldPin=document.getElementById('currentTransactionPin')?.value||'',newPin=document.getElementById('newTransactionPin')?.value||'',confirmPin=document.getElementById('confirmTransactionPin')?.value||'';
- if(!currentUser){status.textContent='Please log in first.';return;}
- if(!/^[0-9]{6}$/.test(newPin)){status.textContent='PIN must contain exactly 6 digits.';return;}
- if(newPin!==confirmPin){status.textContent='The new PINs do not match.';return;}
+ if(!currentUser){pzActionStatus(status,'Please log in first.',true);return;}
+ if(!/^[0-9]{6}$/.test(newPin)){pzActionStatus(status,'PIN must contain exactly 6 digits.',true);return;}
+ if(newPin!==confirmPin){pzActionStatus(status,'The new PINs do not match.',true);return;}
  try{
   const existing=getStoredTransactionPin();
-  if(existing&&!await verifyTransactionPin(oldPin)){status.textContent='Current PIN is incorrect.';return;}
+  if(existing&&!await verifyTransactionPin(oldPin)){pzActionStatus(status,'Current PIN is incorrect.',true);return;}
   const hashed=await hashTransactionPin(newPin);localStorage.setItem(transactionPinStorageKey(),JSON.stringify(hashed));
-  event.currentTarget.reset();refreshTransactionPinStatus();status.textContent=existing?'Transaction PIN changed successfully.':'Your first Transaction PIN has been set successfully.';
- }catch(error){status.textContent='Could not save PIN: '+error.message;}
+  event.currentTarget.reset();refreshTransactionPinStatus();pzActionStatus(status,existing?'Transaction PIN changed successfully.':'Your first Transaction PIN has been set successfully.');
+ }catch(error){pzActionStatus(status,'Could not save PIN: '+error.message,true);}
 }
 async function submitWalletRequest(event,kind){
  event.preventDefault();if(!currentUser){setStatus('Please log in first.',true);showView('login');return;}
  const isDeposit=kind==='deposit',amountBDT=Number(document.getElementById(isDeposit?'depositAmount':'withdrawAmount').value),method=document.getElementById(isDeposit?'depositMethod':'withdrawMethod').value,account=document.getElementById(isDeposit?'depositNumber':'withdrawNumber').value.trim(),proofFile=isDeposit?document.getElementById('depositProof').files[0]:null,status=document.getElementById(kind+'Status'),form=event.currentTarget,submit=form.querySelector('button[type="submit"]');
  if(kind==='withdraw'){
   const enteredPin=document.getElementById('withdrawTransactionPin')?.value||'';
-  if(!getStoredTransactionPin()){status.textContent='Please set your 6-digit Transaction PIN in Profile before withdrawing.';return;}
-  if(!/^[0-9]{6}$/.test(enteredPin)){status.textContent='Enter your 6-digit Transaction PIN.';return;}
-  try{if(!await verifyTransactionPin(enteredPin)){status.textContent='Incorrect Transaction PIN.';return;}}
-  catch(error){status.textContent='Could not verify PIN: '+error.message;return;}
+  if(!getStoredTransactionPin()){pzActionStatus(status,'Please set your 6-digit Transaction PIN in Profile before withdrawing.',true);return;}
+  if(!/^[0-9]{6}$/.test(enteredPin)){pzActionStatus(status,'Enter your 6-digit Transaction PIN.',true);return;}
+  try{if(!await verifyTransactionPin(enteredPin)){pzActionStatus(status,'Incorrect Transaction PIN.',true);return;}}
+  catch(error){pzActionStatus(status,'Could not verify PIN: '+error.message,true);return;}
  }
  await loadWalletSettings(kind);
  const settings=walletSettingsCache||{},minimumDeposit=Math.max(1,Number(settings.minimumDepositBDT||500)),minimumWithdraw=Math.max(1,Number(settings.minimumWithdrawBDT||500)),enabled=isDeposit?settings.depositEnabled===true:settings.withdrawEnabled===true,accounts=isDeposit?settings.depositAccounts:{},officialAccount=String(accounts?.[method]||'').trim();
- if(!enabled){status.textContent=(isDeposit?settings.depositMessage:settings.withdrawMessage)||'This service is currently unavailable.';return;}
- if(isDeposit&&!officialAccount){status.textContent='This payment method is not configured by admin yet.';return;}
- if(!Number.isSafeInteger(amountBDT)||amountBDT<=0){status.textContent='Enter a valid amount in BDT.';return;}
- if(isDeposit&&amountBDT<minimumDeposit){status.textContent='Minimum deposit is ৳'+minimumDeposit.toLocaleString('en-US')+'. Requests below this amount are not accepted.';return;}
- if(!isDeposit&&amountBDT<minimumWithdraw){status.textContent='Minimum withdrawal is ৳'+minimumWithdraw.toLocaleString('en-US')+'. Requests below this amount are not accepted.';return;}
- if(method==='Binance'||method==='Bank Account'?account.length<3||account.length>100:method==='Rocket'?!/^01[0-9]{10}$/.test(account):!/^01[0-9]{9}$/.test(account)){status.textContent=method==='Binance'?'Enter a valid Binance Pay ID or UID.':method==='Bank Account'?'Enter your bank name and account number.':method==='Rocket'?'Enter your 12-digit Rocket account number, including the check digit.':'Enter a valid 11-digit Bangladesh wallet number.';return;}
- if(isDeposit&&(!proofFile||!['image/jpeg','image/png','image/webp'].includes(proofFile.type)||proofFile.size<=0||proofFile.size>5*1024*1024)){status.textContent='Please upload a JPG, PNG or WebP payment screenshot up to 5 MB.';return;}
+ if(!enabled){pzActionStatus(status,(isDeposit?settings.depositMessage:settings.withdrawMessage)||'This service is currently unavailable.',true);return;}
+ if(isDeposit&&!officialAccount){pzActionStatus(status,'This payment method is not configured by admin yet.',true);return;}
+ if(!Number.isSafeInteger(amountBDT)||amountBDT<=0){pzActionStatus(status,'Enter a valid amount in BDT.',true);return;}
+ if(isDeposit&&amountBDT<minimumDeposit){pzActionStatus(status,'Minimum deposit is ৳'+minimumDeposit.toLocaleString('en-US')+'. Requests below this amount are not accepted.',true);return;}
+ if(!isDeposit&&amountBDT<minimumWithdraw){pzActionStatus(status,'Minimum withdrawal is ৳'+minimumWithdraw.toLocaleString('en-US')+'. Requests below this amount are not accepted.',true);return;}
+ if(method==='Binance'||method==='Bank Account'?account.length<3||account.length>100:method==='Rocket'?!/^01[0-9]{10}$/.test(account):!/^01[0-9]{9}$/.test(account)){pzActionStatus(status,method==='Binance'?'Enter a valid Binance Pay ID or UID.':method==='Bank Account'?'Enter your bank name and account number.':method==='Rocket'?'Enter your 12-digit Rocket account number, including the check digit.':'Enter a valid 11-digit Bangladesh wallet number.',true);return;}
+ if(isDeposit&&(!proofFile||!['image/jpeg','image/png','image/webp'].includes(proofFile.type)||proofFile.size<=0||proofFile.size>5*1024*1024)){pzActionStatus(status,'Please upload a JPG, PNG or WebP payment screenshot up to 5 MB.',true);return;}
  submit.disabled=true;status.textContent='Submitting your request…';
  try{
   const f=await getFirebase(),fs=f.firestore,requestRef=fs.doc(fs.collection(f.db,'propertyEnquiries')),publicId=await ensurePublicUserId(f,currentUser);
@@ -1028,12 +1030,12 @@ async function submitWalletRequest(event,kind){
     tx.set(requestRef,payload);
    });
   }
-  status.textContent=(isDeposit?'Deposit':'Withdrawal')+' request submitted. Status: Pending admin review.';form.reset();if(!isDeposit){refreshWithdrawAvailableBalance();loadWithdrawPackageOptions();}
+  pzActionStatus(status,(isDeposit?'Deposit':'Withdrawal')+' request submitted. Status: Pending admin review.');form.reset();if(!isDeposit){refreshWithdrawAvailableBalance();loadWithdrawPackageOptions();}
   const field=document.getElementById(kind+'Method');if(field)field.value='bKash';
   document.querySelectorAll('[data-wallet-method="'+kind+'"]').forEach(el=>el.classList.toggle('selected',el.dataset.value==='bKash'));
   const accountInput=document.getElementById(kind+'Number'),accountLabel=document.getElementById(kind+'AccountLabel');if(accountInput){accountInput.type='tel';accountInput.inputMode='numeric';accountInput.maxLength=11;accountInput.placeholder='01XXXXXXXXX';}if(accountLabel)accountLabel.textContent=isDeposit?'Your payment number (from which you sent the money)':'Your receiving bKash / Nagad / Rocket number';
   updateWalletAmountPreview(kind);refreshWalletPaymentInfo(kind);
- }catch(error){status.textContent='Request failed: '+error.message;}finally{submit.disabled=false;}
+ }catch(error){pzActionStatus(status,'Request failed: '+error.message,true);}finally{submit.disabled=false;}
 }
 
 async function loadWalletHistory(){
@@ -1116,7 +1118,9 @@ function openDashboardFeature(title,description){document.getElementById('dashbo
  function profileTab(tab,button){document.getElementById('profileOverview').classList.toggle('hidden',tab!=='overview');document.getElementById('profileProperties').classList.toggle('hidden',tab!=='properties');document.querySelectorAll('.profile-tab').forEach(x=>x.classList.remove('active'));button.classList.add('active')}
 function toggleProfileEdit(force){const box=document.getElementById('profileEditBox');box.classList.toggle('hidden',force===false?true:force===true?false:!box.classList.contains('hidden'))}
 async function saveProfileName(){try{const name=document.getElementById('profileNameInput').value.trim();if(!name)throw new Error('Enter your name.');if(!currentUser)throw new Error('Please log in again.');const f=await getFirebase();await f.updateProfile(currentUser,{displayName:name});currentUser= f.auth.currentUser;updateDashboard();toggleProfileEdit(false);setStatus('Profile name updated.')}catch(e){setStatus(e.message||'Could not update profile name.',true)}}
-function setStatus(msg,isError=false){const el=document.getElementById('globalStatus');el.style.display='block';el.textContent=msg;el.style.color=isError?'#ffb4a8':'var(--gold2)'}
+let pzToastTimer=null;function pzShowToast(message,type='success'){const toast=document.getElementById('pzToast');if(!toast)return;clearTimeout(pzToastTimer);toast.classList.toggle('error',type==='error');toast.replaceChildren();const label=document.createElement('span');label.textContent=String(message||'');const progress=document.createElement('i');progress.className='pz-toast-progress';toast.append(label,progress);toast.classList.add('show');pzToastTimer=setTimeout(()=>toast.classList.remove('show'),4000)}
+function pzActionStatus(element,message,isError=false){if(element)element.textContent=message;pzShowToast(message,isError?'error':'success')}
+function setStatus(msg,isError=false){const el=document.getElementById('globalStatus');el.style.display='block';el.textContent=msg;el.style.color=isError?'#ffb4a8':'var(--gold2)';pzShowToast(msg,isError?'error':'success')}
 function clearStatus(){const el=document.getElementById('globalStatus');el.style.display='none';el.textContent=''}
 function pzHideBootLoader(){
  const elapsed=Date.now()-(Number(window.pzBootStartedAt)||Date.now());
