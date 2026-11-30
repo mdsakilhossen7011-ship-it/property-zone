@@ -175,8 +175,8 @@ html.pz-lang-loading body{visibility:hidden}
 .menu-backdrop{z-index:19!important}
 .side-menu{z-index:2001!important;right:0!important;top:0!important;visibility:hidden!important;transform:translate3d(105%,0,0)!important;pointer-events:none!important}
 .side-menu.open{visibility:visible!important;transform:translate3d(0,0,0)!important;pointer-events:auto!important}
-html.pz-auth-pending #appMain{visibility:hidden!important}
-html.pz-auth-pending #pzBootLoader{display:flex!important}
+html.pz-auth-pending #appMain{visibility:visible!important}
+html.pz-auth-pending #pzBootLoader{display:none!important}
 html.pz-auth-pending #sideMenu{pointer-events:none!important}
 
 /* Mystery Box promotional panel */
@@ -525,8 +525,8 @@ html.pz-auth-pending #sideMenu{pointer-events:none!important}
 <script>
 (function(){
  const main=document.getElementById('appMain'),loader=document.getElementById('pzBootLoader');
- if(main)main.style.visibility='hidden';
- if(loader){loader.style.display='flex';loader.style.opacity='1';loader.style.visibility='visible';loader.setAttribute('aria-hidden','false');}
+ if(main)main.style.visibility='visible';
+ if(loader){loader.style.display='none';loader.style.opacity='0';loader.style.visibility='hidden';loader.setAttribute('aria-hidden','true');}
  // Failsafe: never leave the public site hidden forever if Firebase auth initialization stalls.
  window.setTimeout(function(){
   if(!document.documentElement.classList.contains('pz-auth-pending'))return;
@@ -1151,7 +1151,7 @@ function setStatus(msg,isError=false){const el=document.getElementById('globalSt
 function clearStatus(){const el=document.getElementById('globalStatus');el.style.display='none';el.textContent=''}
 function pzHideBootLoader(){
  const elapsed=Date.now()-(Number(window.pzBootStartedAt)||Date.now());
- const remaining=Math.max(0,3000-elapsed);
+ const remaining=0;
  window.setTimeout(()=>{
   const loader=document.getElementById('pzBootLoader');
   if(loader){loader.style.display='none';loader.style.opacity='0';loader.style.visibility='hidden';loader.setAttribute('aria-hidden','true');}
