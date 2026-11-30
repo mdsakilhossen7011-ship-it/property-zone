@@ -3035,6 +3035,13 @@ Object.assign(PZ_EN_TO_BN,{
 
 Object.assign(PZ_EN_TO_BN,{"Mystery Box rewards":"রহস্য বাক্সের পুরস্কার"});
 
+
+Object.assign(PZ_BN_TO_EN_PATCH,{
+ "যাচাইকরণ কোড পাঠানো যায়নি।":"Could not send verification code.",
+ "মেয়াদ শেষে প্যাকেজের মূল টাকা ও নির্ধারিত আয় আপনার মূল ওয়ালেটে যোগ হবে।":"At the end of the term, the original package amount and specified earnings will be added to your Main Wallet.",
+ "উত্তোলনের জন্য এখনো কোনো ব্যালেন্স নেই।":"There is no balance available for withdrawal yet."
+});
+
 // Build reverse entries for every unambiguous forward translation so language switching also works on dynamically rendered text.
 const pzReverseCandidates=new Map();
 for(const [english,bangla] of Object.entries(PZ_EN_TO_BN)){
