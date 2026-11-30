@@ -977,10 +977,25 @@ function pzLocalizedField(data,field,legacyField=field){
  const raw=explicit||String(data?.[legacyField]??'').trim();
  if(!raw)return '';
  const hasBangla=/[\u0980-\u09FF]/.test(raw),hasEnglish=/[A-Za-z]/.test(raw);
- // Mixed-script Firestore values must be normalized instead of being treated as fully localized.
- if(hasBangla&&hasEnglish)return pzApplyTranslation(raw);
- if((pzLanguage==='bn'&&hasBangla)||(pzLanguage==='en'&&!hasBangla))return raw;
- return pzApplyTranslation(raw);
+ if(pzLanguage==='bn'){
+  if(hasBangla&&!hasEnglish)return raw;
+  return pzApplyTranslation(raw);
+ }
+ if(!hasBangla)return raw;
+ const translated=pzApplyTranslation(raw);
+ if(!/[\u0980-\u09FF]/.test(translated))return translated;
+ // Never show partially translated Bengali text in English mode.
+ if(field==='desc'){
+  const name=String(data?.nameEn||data?.name||'this property').replace(/[\u0980-\u09FF]/g,'').trim()||'this property';
+  const loc=String(data?.locEn||data?.loc||'').replace(/[\u0980-\u09FF]/g,'').trim();
+  const type=String(data?.typeEn||data?.type||'property').replace(/[\u0980-\u09FF]/g,'').trim()||'property';
+  return 'Explore '+name+(loc?' in '+loc:'')+'. This '+type.toLowerCase()+' listing offers an opportunity to learn more about the property. Contact our team for details, availability and viewing information.';
+ }
+ if(field==='type')return 'Property';
+ if(field==='status')return 'Available';
+ if(field==='loc')return 'Dhaka, Bangladesh';
+ if(field==='name')return 'Property Listing';
+ return translated.replace(/[\u0980-\u09FF]+/g,'').replace(/\s{2,}/g,' ').trim();
 }
 function pzLocalizedDate(date){
  try{return date instanceof Date?date.toLocaleString(pzLanguage==='bn'?'bn-BD':'en-US'):'';}catch(e){return '';}
