@@ -295,6 +295,47 @@ html.pz-auth-pending #sideMenu{pointer-events:none!important}
  #home .home-feature-grid{grid-template-columns:1fr 1fr}
 }
 
+
+/* Final hero composition: architectural artwork sits inside the headline area */
+html,body{max-width:100%;overflow-x:hidden}
+#appMain,.wrap,.view{max-width:100%;min-width:0}
+#home{width:100%;max-width:100%;overflow-x:clip}
+#home .home-hero{display:block;position:relative;isolation:isolate;overflow:hidden;width:100%;max-width:100%;min-height:440px;padding:36px 0 30px;border-radius:0}
+#home .home-visual{position:absolute;z-index:0;inset:0 0 0 auto;width:68%;height:100%;margin:0;overflow:hidden;opacity:.95;pointer-events:none;background:radial-gradient(ellipse at 72% 45%,#1d77767a 0,#10232988 35%,transparent 75%);border:0;border-radius:0}
+#home .home-visual:before{inset:0;background:repeating-linear-gradient(90deg,transparent 0 34px,#65d8d633 35px 36px),repeating-linear-gradient(0deg,transparent 0 34px,#d8bd7733 35px 36px);mask-image:linear-gradient(90deg,transparent,#000 28%);opacity:.3;transform:perspective(400px) rotateY(-12deg)}
+#home .home-visual:after{right:2%;bottom:0;width:49%;height:77%;opacity:.9}
+#home .home-building-back{right:4%;width:31%;height:82%}
+#home .home-building-front{right:42%;width:25%;height:55%}
+#home .home-visual-sun{right:15%;top:12%;width:230px;height:230px}
+#home .home-visual-label{display:none}
+#home .home-visual-tag{top:12px;right:10px}
+#home .home-hero-copy{position:relative;z-index:2;width:min(72%,570px);max-width:72%;padding:20px 22px 22px 0;background:linear-gradient(90deg,#071018 0%,#071018f2 54%,#071018aa 82%,transparent 100%)}
+#home .home-hero h1{max-width:540px}
+#home .home-hero-copy>p{max-width:430px}
+#home .home-hero-actions{position:relative;z-index:3}
+#home .home-search-strip,#home .home-feature-grid,#home .home-bottom-banner{max-width:100%;min-width:0}
+#home .home-feature-left,#home .home-feature-right,#home #publicOfferGrid{min-width:0;max-width:100%}
+#home img,#home video,#home iframe{max-width:100%}
+@media(max-width:760px){
+ #home .home-hero{min-height:455px;padding:25px 0 22px}
+ #home .home-visual{width:100%;height:100%;inset:0;opacity:.78}
+ #home .home-visual:before{mask-image:linear-gradient(90deg,transparent 0%,#000 35%,#000 100%);opacity:.26}
+ #home .home-visual:after{right:-2%;width:52%;height:64%;opacity:.8}
+ #home .home-building-back{right:0;width:31%;height:65%}
+ #home .home-building-front{right:39%;width:27%;height:45%}
+ #home .home-visual-sun{right:5%;top:22%;width:190px;height:190px}
+ #home .home-visual-tag{top:8px;right:5px;font-size:8px}
+ #home .home-hero-copy{width:100%;max-width:100%;padding:15px 8px 20px 0;background:linear-gradient(90deg,#071018 0%,#071018ed 48%,#0710189c 78%,transparent 100%)}
+ #home .home-hero h1{font-size:48px;max-width:90%}
+ #home .home-hero-copy>p{max-width:82%;font-size:12px}
+ #home .home-hero-actions{gap:8px;flex-wrap:wrap}
+ #home .home-main-cta,#home .home-account-cta{padding:12px 13px;font-size:12px}
+ #home .home-search-strip{max-width:100%;overflow:hidden}
+ #home .home-search-strip button{flex:0 0 auto}
+ #home .home-feature-grid{grid-template-columns:minmax(0,1fr);width:100%}
+ #home .home-benefits{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+
 </style>
 <style>
 #pzMaintenanceScreen{position:fixed;inset:0;z-index:2147483000;display:none;align-items:center;justify-content:center;padding:24px;background:radial-gradient(ellipse at top,#1d2938 0%,#090d14 65%);color:#f5f7fb;text-align:center;font-family:Inter,system-ui,Arial,sans-serif}#pzMaintenanceScreen .pz-maint-card{width:min(560px,100%);padding:34px 26px;border:1px solid #3a4657;border-radius:20px;background:#101722;box-shadow:0 24px 80px #0008}#pzMaintenanceScreen .pz-maint-icon{font-size:42px;margin-bottom:12px}#pzMaintenanceScreen h1{margin:0 0 12px;font-size:clamp(25px,5vw,36px)}#pzMaintenanceScreen p{margin:0;color:#bac5d3;line-height:1.8;white-space:pre-wrap}
