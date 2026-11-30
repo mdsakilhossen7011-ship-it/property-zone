@@ -988,13 +988,13 @@ function forgotTransactionPin(){
   refreshTransactionPinStatus();pzShowToast('Old PIN cleared. Set a new 6-digit PIN.','success');
 }
 async function saveTransactionPin(event){
- event.preventDefault();const status=document.getElementById('transactionPinStatus'),newPin=document.getElementById('newTransactionPin')?.value||'',confirmPin=document.getElementById('confirmTransactionPin')?.value||'';
+ event.preventDefault();const form=event.currentTarget,status=document.getElementById('transactionPinStatus'),newPin=document.getElementById('newTransactionPin')?.value||'',confirmPin=document.getElementById('confirmTransactionPin')?.value||'';
  if(!currentUser){pzActionStatus(status,'Please log in first.',true);return;}
  if(!/^[0-9]{6}$/.test(newPin)){pzActionStatus(status,'PIN must contain exactly 6 digits.',true);return;}
  if(newPin!==confirmPin){pzActionStatus(status,'PINs do not match.',true);return;}
  try{
   const hashed=await hashTransactionPin(newPin);localStorage.setItem(transactionPinStorageKey(),JSON.stringify(hashed));
-  event.currentTarget.reset();refreshTransactionPinStatus();pzActionStatus(status,'Transaction PIN saved.');
+  form.reset();refreshTransactionPinStatus();pzActionStatus(status,'Transaction PIN saved.');
  }catch(error){pzActionStatus(status,'Could not save PIN: '+error.message,true);}
 }
 async function submitWalletRequest(event,kind){
