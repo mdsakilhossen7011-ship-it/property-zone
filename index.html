@@ -233,14 +233,14 @@ html.pz-auth-pending #sideMenu{pointer-events:none!important}
 
 /* Premium member profile layout */
 .pz-profile-premium{max-width:820px;margin:0 auto}
-.pz-profile-cover{position:relative;min-height:230px;margin:12px 0 18px;padding:34px 26px 26px;gap:20px;border:1px solid #76602e;border-radius:24px;background:radial-gradient(ellipse at 20% 50%,#5a4828 0,#241d12 36%,#111 76%);box-shadow:0 0 24px #d6ad5220,inset 0 0 25px #d6ad5210;overflow:visible}
+.pz-profile-cover{position:relative;min-height:0;margin:12px 0 18px;padding:22px 22px;gap:16px;border:1px solid #76602e;border-radius:20px;background:radial-gradient(ellipse at 20% 50%,#5a4828 0,#241d12 36%,#111 76%);box-shadow:0 0 24px #d6ad5220,inset 0 0 25px #d6ad5210;overflow:visible}
 .pz-profile-cover:before{content:"";position:absolute;inset:8px;border:1px solid #d6ad5238;border-radius:18px;pointer-events:none}
 .pz-profile-avatar{width:126px;height:126px;flex-basis:126px;border:5px solid #f1d47e;background:radial-gradient(circle,#443318 0,#17130c 72%);color:#f7dc91;font-size:48px;box-shadow:0 0 0 7px #d6ad5230,0 0 28px #e8c66e55}
 .pz-profile-avatar:empty:before{content:"✦"}
-.pz-profile-identity{padding-top:14px}
+.pz-profile-identity{padding-top:4px}
 .pz-profile-identity h2{font-size:clamp(25px,5vw,38px)}
 .pz-private-badge{position:absolute;right:18px;top:-12px;padding:8px 15px;border:1px solid #477b4c;border-radius:30px;background:#17351f;color:#b9e6b8;font-size:12px;box-shadow:0 0 14px #5bce7040}
-.pz-profile-edit{align-self:flex-end;min-width:140px;background:linear-gradient(135deg,#f2d27a,#a97825);color:#1b1307;border:1px solid #ffe5a0;font-size:14px}
+.pz-profile-edit{align-self:center;min-width:130px;background:linear-gradient(135deg,#f2d27a,#a97825);color:#1b1307;border:1px solid #ffe5a0;font-size:14px}
 .pz-profile-wallet{margin:0 0 18px}
 .pz-profile-wallet .wallet-shortcut{min-height:102px;border-radius:48px;padding:16px 22px;border-color:#a17a35;background:linear-gradient(110deg,#382914,#171411);box-shadow:0 0 15px #d6ad5220}
 .pz-profile-wallet .wallet-shortcut.deposit{border-color:#b38b42}
@@ -270,12 +270,12 @@ html.pz-auth-pending #sideMenu{pointer-events:none!important}
 .pz-profile-activity p{font-size:15px}
 .pz-profile-premium .profile-logout button{border-radius:14px;background:#301416;border-color:#8a3d45;color:#ffc2c5}
 @media(max-width:650px){
- .pz-profile-cover{min-height:0;padding:28px 16px 18px;gap:12px;border-radius:20px}
- .pz-profile-avatar{width:76px;height:76px;flex-basis:76px;font-size:29px}
- .pz-profile-identity{padding-top:8px;flex:1 1 calc(100% - 92px);max-width:calc(100% - 92px)}
+ .pz-profile-cover{min-height:0;padding:22px 14px 58px;gap:10px;border-radius:18px;align-items:center;flex-wrap:wrap}
+ .pz-profile-avatar{width:70px;height:70px;flex-basis:70px;font-size:27px}
+ .pz-profile-identity{padding-top:0;flex:1 1 calc(100% - 82px);max-width:calc(100% - 82px)}
  .pz-profile-identity h2{font-size:23px}
  .pz-private-badge{right:10px;top:-11px;padding:6px 10px;font-size:10px}
- .pz-profile-edit{margin-left:auto;min-width:0;padding:9px 13px}
+ .pz-profile-edit{position:absolute;right:14px;bottom:12px;margin:0;min-width:0;padding:8px 12px;font-size:12px}
  .pz-profile-wallet .wallet-shortcut{min-height:82px;padding:11px 10px;gap:8px;border-radius:36px}
  .pz-profile-wallet .wallet-shortcut-icon{width:42px;height:42px;flex-basis:42px;font-size:23px;border-radius:13px}
  .pz-profile-wallet .wallet-shortcut-copy strong{font-size:17px}
