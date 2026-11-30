@@ -1613,13 +1613,13 @@ async function loadPublicWebsiteSettings(db,fs){
 }
 async function ensurePublicUserId(f,user){const fs=f.firestore,uid=user.uid,mappingRef=fs.doc(f.db,'publicUserIds',uid),existing=await fs.getDoc(mappingRef);if(existing.exists()&&/^\d{7}$/.test(String(existing.data().publicId||'')))return String(existing.data().publicId);for(let attempt=0;attempt<25;attempt++){const publicId=String(Math.floor(1000000+Math.random()*9000000)),registryRef=fs.doc(f.db,'publicUserIdRegistry',publicId);const result=await fs.runTransaction(f.db,async tx=>{const mapping=await tx.get(mappingRef);if(mapping.exists()&&/^\d{7}$/.test(String(mapping.data().publicId||'')))return String(mapping.data().publicId);const registry=await tx.get(registryRef);if(registry.exists())return null;tx.set(registryRef,{uid,createdAt:fs.serverTimestamp()});tx.set(mappingRef,{uid,publicId,createdAt:fs.serverTimestamp()});return publicId;});if(result)return result;}throw new Error('Could not assign a unique 7-digit Member ID. Please try again.');}
 async function ensureMemberProfile(f,user,referralCode='',phoneNumber=''){
- const fs=f.firestore,publicId=await ensurePublicUserId(f,user),memberRef=fs.doc(f.db,'members',user.uid),snap=await fs.getDoc(memberRef);
+ const fs=f.firestore,memberRef=fs.doc(f.db,'members',user.uid),snap=await fs.getDoc(memberRef);
  if(snap.exists()){
   const existing=snap.data()||{},savedCode=String(existing.referredByCode||'').trim().toUpperCase();
-  if(savedCode){
-   fs.setDoc(fs.doc(f.db,'referralRegistrations',savedCode,'members',user.uid),{createdAt:fs.serverTimestamp(),uid:user.uid,publicId,name:user.displayName||existing.name||'Member'},{merge:true})
-    .catch(referralRepairError=>console.warn('Could not repair saved referral registration in background:',referralRepairError));
-  }
+  try{
+   const publicId=await ensurePublicUserId(f,user);
+   if(savedCode)await fs.setDoc(fs.doc(f.db,'referralRegistrations',savedCode,'members',user.uid),{createdAt:fs.serverTimestamp(),uid:user.uid,publicId,name:user.displayName||existing.name||'Member'},{merge:true});
+  }catch(syncError){console.warn('Member profile exists; optional ID/referral sync will retry later:',syncError);}
   return existing;
  }
  const usedCode=(referralCode||'').trim().toUpperCase();
@@ -1630,9 +1630,14 @@ async function ensureMemberProfile(f,user,referralCode='',phoneNumber=''){
  const name=(user.displayName||user.email.split('@')[0]||'Member').trim(),ownCode=('PZ'+user.uid.replace(/[^a-z0-9]/gi,'').slice(0,8)).toUpperCase();
  const memberData={uid:user.uid,name,email:user.email,status:'active',accountVerified:true,referralCode:ownCode,referredByCode:usedCode,createdAt:fs.serverTimestamp(),updatedAt:fs.serverTimestamp()};
  await fs.setDoc(memberRef,memberData);
- const ownCodeRef=fs.doc(f.db,'referralCodes',ownCode),ownCodeSnap=await fs.getDoc(ownCodeRef);
- if(!ownCodeSnap.exists())await fs.setDoc(ownCodeRef,{code:ownCode,active:true,createdAt:fs.serverTimestamp()});
- if(usedCode)await fs.setDoc(fs.doc(f.db,'referralRegistrations',usedCode,'members',user.uid),{createdAt:fs.serverTimestamp(),uid:user.uid,publicId,name});
+ try{
+  const ownCodeRef=fs.doc(f.db,'referralCodes',ownCode),ownCodeSnap=await fs.getDoc(ownCodeRef);
+  if(!ownCodeSnap.exists())await fs.setDoc(ownCodeRef,{code:ownCode,active:true,createdAt:fs.serverTimestamp()});
+ }catch(codeError){console.warn('Member profile saved; referral code sync will retry:',codeError);}
+ try{
+  const publicId=await ensurePublicUserId(f,user);
+  if(usedCode)await fs.setDoc(fs.doc(f.db,'referralRegistrations',usedCode,'members',user.uid),{createdAt:fs.serverTimestamp(),uid:user.uid,publicId,name});
+ }catch(idError){console.warn('Member profile saved; optional Member ID/referral sync will retry:',idError);}
  return memberData;
 }
 window.pzOtpVerifiedPhone='';
@@ -3728,16 +3733,13 @@ async function signInWithGoogle(source='login'){
   currentUser=user;currentMemberStatus='active';authReady=true;syncNavigation();updateDashboard();showView('home');
   setStatus('Signed in with Google successfully.');
   const referral=(document.getElementById('regReferral')?.value||new URLSearchParams(location.search).get('ref')||'').trim();
-  Promise.resolve().then(async()=>{
-   try{
-    await ensureMemberProfile(f,user,referral);
-    await ensurePublicUserId(f,user);
-    if(currentUser?.uid===user.uid)updateDashboard();
-   }catch(profileError){
-    console.warn('Google sign-in succeeded, but member profile synchronization needs retry:',profileError);
-    if(currentUser?.uid===user.uid)setStatus('Google sign-in succeeded. Some account details could not sync yet; please contact support if this continues.',true);
-   }
-  });
+  try{
+   await ensureMemberProfile(f,user,referral);
+   if(currentUser?.uid===user.uid){updateDashboard();setStatus('Google sign-in successful. Your member profile is saved.');}
+  }catch(profileError){
+   console.warn('Google sign-in succeeded, but member profile could not be saved:',profileError);
+   if(currentUser?.uid===user.uid)setStatus('Google sign-in succeeded, but member profile could not be saved. Please contact support.',true);
+  }
  }catch(e){
   const code=e?.code||'';
   let message=e?.message||'Google sign-in failed. Please try again.';
