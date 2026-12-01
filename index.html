@@ -1420,7 +1420,7 @@ async function submitWalletRequest(event,kind){
   try{pinMemberData=await syncTransactionPinReset();}catch(error){pzActionStatus(status,'Could not check PIN status. Please refresh and try again.',true);return;}
   if(!(pinMemberData.withdrawPinHash?.salt&&pinMemberData.withdrawPinHash?.hash)&&!getStoredTransactionPin()){pzActionStatus(status,'Please set your Withdraw PIN from the 3-dot menu first.',true);return;}
   if(!/^[0-9]{6}$/.test(enteredPin)){pzActionStatus(status,'Enter your 6-digit Transaction PIN.',true);return;}
-  try{if(!await verifyTransactionPin(enteredPin)){pzActionStatus(status,'Incorrect Transaction PIN. If your PIN was reset, set a new PIN from the 3-dot menu.',true);return;}}
+  try{if(!await verifyTransactionPin(enteredPin)){pzActionStatus(status,'Incorrect Withdraw PIN. If you have forgotten it, contact the administrator to set a new one.',true);return;}}
   catch(error){pzActionStatus(status,'Could not verify PIN: '+error.message,true);return;}
  }
  await loadWalletSettings(kind);
