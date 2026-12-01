@@ -454,6 +454,7 @@ html,body{max-width:100%;overflow-x:hidden}
 .pz-package-panel>.muted{max-width:720px}
 .pz-buy-button{width:100%;min-height:56px;margin-top:10px;font-size:16px;font-weight:850;letter-spacing:.5px;border-radius:13px;box-shadow:0 8px 22px #d6ad5226}
 @media(max-width:650px){.pz-detail-page{padding-top:2px}.pz-detail-hero{grid-template-columns:1fr;gap:12px;padding:10px;margin:8px 0 16px}.pz-detail-image{height:210px}.pz-detail-heading{padding:8px 6px 12px}.pz-detail-heading h1{font-size:31px;margin:8px 0}.pz-detail-heading .muted{font-size:13px}.pz-package-panel{padding:18px!important}.pz-buy-button{min-height:52px;font-size:14px}}
+.header-auth-actions{display:flex;align-items:center;justify-content:center;gap:10px;margin-left:auto;margin-right:10px}.header-auth-btn{min-height:40px;padding:9px 17px;border-radius:10px;font-size:13px;font-weight:800;white-space:nowrap;cursor:pointer;border:1px solid #b99a55;background:#211b10;color:#f4d58b}.header-auth-signup{border-color:#e1c47d;background:linear-gradient(135deg,#f2d98e,#b88b3e);color:#17120a}.header-auth-btn:hover{filter:brightness(1.08)}@media(max-width:760px){.nav{gap:7px}.brand{font-size:clamp(13px,3.7vw,18px);gap:7px;min-width:0}.brand .logo{width:36px;height:36px;flex:0 0 36px}.header-auth-actions{gap:5px;margin:0 2px 0 auto}.header-auth-btn{min-height:35px;padding:7px 9px;font-size:11px;border-radius:8px}.top .menu-toggle{flex:0 0 40px!important;width:40px!important;height:38px!important}}@media(max-width:360px){.header-auth-btn{padding:6px 7px;font-size:10px}.brand{font-size:12px}.brand .logo{width:32px;height:32px;flex-basis:32px}}
 </style>
 <style>
 #pzMaintenanceScreen{position:fixed;inset:0;z-index:2147483000;display:none;align-items:center;justify-content:center;padding:24px;background:radial-gradient(ellipse at top,#1d2938 0%,#090d14 65%);color:#f5f7fb;text-align:center;font-family:Inter,system-ui,Arial,sans-serif}#pzMaintenanceScreen .pz-maint-card{width:min(560px,100%);padding:34px 26px;border:1px solid #3a4657;border-radius:20px;background:#101722;box-shadow:0 24px 80px #0008}#pzMaintenanceScreen .pz-maint-icon{font-size:42px;margin-bottom:12px}#pzMaintenanceScreen h1{margin:0 0 12px;font-size:clamp(25px,5vw,36px)}#pzMaintenanceScreen p{margin:0;color:#bac5d3;line-height:1.8;white-space:pre-wrap}
@@ -581,15 +582,10 @@ html,body{max-width:100%;overflow-x:hidden}
 </head>
 <body>
 <div id="pzMaintenanceScreen" role="status" aria-live="polite"><div class="pz-maint-card"><div class="pz-maint-icon">🛠️</div><h1>Website Under Maintenance</h1><p id="pzMaintenanceMessage">We are improving the website. Please check back soon.</p></div></div>
-<header class="top"><div class="nav"><div class="brand"><div class="logo" id="siteBrandLogo">⌂</div> <span id="siteBrandName">PROPERTY ZONE</span></div><button class="menu-toggle" id="menuToggle" aria-label="Open menu" aria-expanded="false" onclick="toggleMenu()"><span></span><span></span><span></span></button></div></header>
+<header class="top"><div class="nav"><div class="brand"><div class="logo" id="siteBrandLogo">⌂</div> <span id="siteBrandName">PROPERTY ZONE</span></div><div class="header-auth-actions" id="headerAuthActions"><button class="header-auth-btn header-auth-login" id="menuLogin" onclick="menuGo('login')">Login</button><button class="header-auth-btn header-auth-signup" id="menuJoin" onclick="menuGo('register')" data-i18n="Create Account Menu">Create Account</button></div><button class="menu-toggle" id="menuToggle" aria-label="Open menu" aria-expanded="false" onclick="toggleMenu()"><span></span><span></span><span></span></button></div></header>
 <div id="pzBootLoader" role="status" aria-live="polite"><div class="boot-inner"><span class="boot-spinner"></span><span>LOADING PROPERTY ZONE</span></div></div>
 <div class="menu-backdrop" id="menuBackdrop" onclick="closeMenu()"></div>
 <aside class="side-menu" id="sideMenu" aria-hidden="true"><div class="menu-heading"><strong>Menu</strong><button class="menu-close" onclick="closeMenu()" aria-label="Close menu">×</button></div>
-<div class="menu-auth-actions" id="menuAuthActions">
-<button class="menu-item menu-auth-login" id="menuLogin" onclick="menuGo('login')"><span class="menu-icon">↪</span><span>Login</span></button>
-<button class="menu-item menu-auth-signup" id="menuJoin" onclick="menuGo('register')"><span class="menu-icon">＋</span><span data-i18n="Create Account Menu">Create Account</span></button>
-</div>
-<div class="menu-divider"></div>
 <button class="menu-item" onclick="menuGo('home')"><span class="menu-icon">⌂</span><span>Home</span></button>
 <button class="menu-item" onclick="menuGo('properties')"><span class="menu-icon">▦</span><span>Properties</span></button>
 <button class="menu-item" id="menuProfile" style="display:none" onclick="menuGo('profile')"><span class="menu-icon">♙</span><span>My Profile</span></button>
