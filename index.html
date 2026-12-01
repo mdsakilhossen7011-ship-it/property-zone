@@ -1360,15 +1360,22 @@ function getStoredTransactionPin(){
 async function syncTransactionPinReset(){
  if(!currentUser)throw new Error('Please log in first.');
  const f=await getFirebase(),fs=f.firestore,snap=await fs.getDoc(fs.doc(f.db,'members',currentUser.uid));
- const serverVersion=snap.exists()?Math.max(0,Number(snap.data().withdrawPinResetVersion||0)):0;
+ const memberData=snap.exists()?(snap.data()||{}):{};
+ const serverVersion=Math.max(0,Number(memberData.withdrawPinResetVersion||0));
  const markerKey='pz_transaction_pin_reset_version_'+currentUser.uid;
- const localVersion=Math.max(0,Number(localStorage.getItem(markerKey)||0));
- if(serverVersion>localVersion){localStorage.removeItem(transactionPinStorageKey());localStorage.setItem(markerKey,String(serverVersion));return true;}
- if(localStorage.getItem(markerKey)===null)localStorage.setItem(markerKey,String(serverVersion));
- return false;
+ const rawLocalVersion=localStorage.getItem(markerKey);
+ const localVersion=rawLocalVersion===null?0:Math.max(0,Number(rawLocalVersion)||0);
+ if(serverVersion>localVersion){localStorage.removeItem(transactionPinStorageKey());localStorage.setItem(markerKey,String(serverVersion));}
+ else if(rawLocalVersion===null)localStorage.setItem(markerKey,String(serverVersion));
+ return memberData;
 }
 async function verifyTransactionPin(pin){
- await syncTransactionPinReset();
+ const memberData=await syncTransactionPinReset();
+ const serverPin=memberData.withdrawPinHash;
+ if(serverPin?.salt&&serverPin?.hash){
+  const result=await hashTransactionPin(pin,serverPin.salt);
+  return result.hash===serverPin.hash;
+ }
  const saved=getStoredTransactionPin();if(!saved?.salt||!saved?.hash)return false;
  const result=await hashTransactionPin(pin,saved.salt);return result.hash===saved.hash;
 }
@@ -1376,16 +1383,16 @@ async function refreshTransactionPinStatus(){
  const status=document.getElementById('transactionPinStatus'),form=document.querySelector('#withdrawPinSetup .pz-pin-form');
  if(!form)return;
  try{
-  await syncTransactionPinReset();
-  const alreadySet=!!getStoredTransactionPin();
+  const memberData=await syncTransactionPinReset();
+  const alreadySet=!!(memberData.withdrawPinHash?.salt&&memberData.withdrawPinHash?.hash)||!!getStoredTransactionPin();
   form.querySelectorAll('input').forEach(input=>input.disabled=alreadySet);
   const button=form.querySelector('button[type="submit"]');
   if(button){button.disabled=alreadySet;button.textContent=alreadySet?'PIN Already Set':'✓  Save PIN';}
-  if(status)status.textContent=alreadySet?'A Withdraw PIN is already set. Contact the administrator if it needs to be reset.':'You can set your 6-digit Withdraw PIN now.';
+  if(status)status.textContent=alreadySet?'A Withdraw PIN is already set. Contact the administrator if it needs to be changed.':'You can set your 6-digit Withdraw PIN now.';
  }catch(error){
   form.querySelectorAll('input,button').forEach(input=>input.disabled=true);
-  if(status)status.textContent='Could not check PIN reset status. Please refresh and try again.';
-  console.warn('Withdraw PIN reset status check failed:',error);
+  if(status)status.textContent='Could not check PIN status. Please refresh and try again.';
+  console.warn('Withdraw PIN status check failed:',error);
  }
 }
 async function saveTransactionPin(event){
