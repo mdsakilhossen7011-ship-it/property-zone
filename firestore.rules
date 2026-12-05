@@ -51,7 +51,7 @@ service cloud.firestore {
     match /publicUserIds/{userId} {
       allow get: if (activeMember() && request.auth.uid == userId) || isAdmin();
       allow list: if isAdmin();
-      allow create: if signedIn()
+      allow create: if activeMember()
         && request.resource.data.uid == userId
         && request.resource.data.publicId is string
         && request.resource.data.publicId.matches('^[0-9]{7}$')
@@ -63,13 +63,13 @@ service cloud.firestore {
     }
 
     match /publicUserIdRegistry/{publicId} {
-      allow get: if isAdmin() || signedIn();
+      allow get: if isAdmin() || activeMember();
       allow list: if isAdmin();
-      allow create: if signedIn()
+      allow create: if activeMember()
         && request.resource.data.uid is string
         && request.resource.data.createdAt is timestamp
         && publicId.matches('^[0-9]{7}$')
-        && (request.resource.data.uid == request.auth.uid || isAdmin())
+        && request.resource.data.uid == request.auth.uid
         && existsAfter(/databases/$(database)/documents/publicUserIds/$(request.resource.data.uid))
         && getAfter(/databases/$(database)/documents/publicUserIds/$(request.resource.data.uid)).data.publicId == publicId
         && !exists(/databases/$(database)/documents/publicUserIdRegistry/$(publicId));
@@ -112,7 +112,7 @@ service cloud.firestore {
           || (request.resource.data.balanceUSD is number && request.resource.data.balanceUSD >= 0)
           || (request.resource.data.depositBalanceBDT is number && request.resource.data.depositBalanceBDT >= 0));
       allow update: if isAdmin()
-        || (signedIn()
+        || (activeMember()
           && request.auth.uid == memberId
           && resource.data.uid == memberId
           && request.resource.data.uid == memberId
@@ -129,7 +129,7 @@ service cloud.firestore {
           && request.resource.data.pendingWithdrawalBDT
             == (resource.data.keys().hasAny(['pendingWithdrawalBDT']) ? resource.data.pendingWithdrawalBDT : 0)
               + getAfter(/databases/$(database)/documents/propertyEnquiries/$(request.resource.data.lastWithdrawalRequestId)).data.amountBDT)
-        || (signedIn()
+        || (activeMember()
           && request.auth.uid == memberId
           && resource.data.uid == memberId
           && request.resource.data.uid == memberId
@@ -144,7 +144,7 @@ service cloud.firestore {
           && getAfter(/databases/$(database)/documents/activePackages/$(request.resource.data.lastPackagePurchaseId)).data.amountBDT is number
           && request.resource.data.balanceBDT
             == resource.data.balanceBDT - getAfter(/databases/$(database)/documents/activePackages/$(request.resource.data.lastPackagePurchaseId)).data.amountBDT)
-        || (signedIn()
+        || (activeMember()
           && request.auth.uid == memberId
           && resource.data.uid == memberId
           && request.resource.data.uid == memberId
@@ -205,7 +205,7 @@ service cloud.firestore {
         && request.resource.data.type is string
         && request.resource.data.price is string
         && request.resource.data.description is string;
-      allow get, list: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow get, list: if isAdmin() || (activeMember() && resource.data.uid == request.auth.uid);
       allow update, delete: if isAdmin();
     }
 
@@ -228,7 +228,7 @@ service cloud.firestore {
     }
 
     match /propertyEnquiries/{enquiryId} {
-      allow create: if signedIn()
+      allow create: if activeMember()
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.message is string
         && request.resource.data.status in ["open", "pending"]
@@ -302,8 +302,7 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastMessage','updatedAt','status']));
       allow delete: if isAdmin();
       match /messages/{messageId} {
-        allow create: if signedIn()
-          && ((request.auth.uid == chatId && request.resource.data.senderRole == 'user')
+        allow create: if ((activeMember() && request.auth.uid == chatId && request.resource.data.senderRole == 'user')
             || (isAdmin() && request.resource.data.senderRole == 'admin'))
           && request.resource.data.senderUid == request.auth.uid
           && request.resource.data.text is string
