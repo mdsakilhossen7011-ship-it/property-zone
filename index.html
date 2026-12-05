@@ -1595,7 +1595,7 @@ function pzHideBootLoader(){
   if(loader){loader.style.display='none';loader.style.opacity='0';loader.style.visibility='hidden';loader.setAttribute('aria-hidden','true');}
  },remaining);
 }
-async function pzCheckMemberAccess(f,user){if(!f||!user?.uid)throw new Error('Could not verify this account. Please try again.');const fs=f.firestore;const adminSnap=await fs.getDoc(fs.doc(f.db,'admins',user.uid));const adminData=adminSnap.exists()?adminSnap.data():null;if(adminData?.role==='admin'&&adminData?.active===true)return true;const memberSnap=await fs.getDoc(fs.doc(f.db,'members',user.uid));if(!memberSnap.exists())return true;const memberData=memberSnap.data()||{};if(String(memberData.status||'').toLowerCase()==='inactive'||memberData.active===false)throw new Error('Your account is inactive. Please contact Prologis, Inc. (PLD) support.');return true;}
+async function pzCheckMemberAccess(f,user){if(!f||!user?.uid)throw new Error('Could not verify this account. Please try again.');const fs=f.firestore;const memberSnap=await fs.getDoc(fs.doc(f.db,'members',user.uid));if(memberSnap.exists()){const memberData=memberSnap.data()||{};if(String(memberData.status||'').toLowerCase()==='inactive'||memberData.active===false)throw new Error('Your account is inactive. Please contact Prologis, Inc. (PLD) support.');return true;}const adminSnap=await fs.getDoc(fs.doc(f.db,'admins',user.uid));const adminData=adminSnap.exists()?adminSnap.data():null;if(adminData?.role==='admin'&&adminData?.active===true)return true;return true;}
 async function getFirebase(){
  if(window.pzFirebase)return window.pzFirebase;
  if(window.pzFirebasePromise)return window.pzFirebasePromise;
