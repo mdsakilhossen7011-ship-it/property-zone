@@ -810,6 +810,11 @@ html,body{max-width:100%;overflow-x:hidden}
 <button class="wallet-shortcut deposit" type="button" onclick="showView('depositWallet')"><span class="wallet-shortcut-icon">＋</span><span class="wallet-shortcut-copy"><strong>Deposit</strong><small>Add funds · BDT ৳</small></span></button>
 <button class="wallet-shortcut withdraw" type="button" onclick="showView('withdrawWallet')"><span class="wallet-shortcut-icon">↗</span><span class="wallet-shortcut-copy"><strong>Withdraw</strong><small>Request payout · BDT ৳</small></span></button>
 </div>
+  <section class="panel pz-customer-health" aria-label="Customer Health">
+    <div class="pz-health-head"><h3>Customer Health</h3><span id="customerHealthStatus">ভালো অবস্থা</span></div>
+    <div class="pz-health-score"><strong id="customerHealthScore">100</strong><span>%</span></div>
+    <div class="pz-health-track" role="progressbar" aria-label="Customer Health" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><div id="customerHealthBar" class="pz-health-fill" style="width:100%"></div></div>
+  </section>
 
 <div class="profile-tabs pz-profile-tabs"><button class="profile-tab active" onclick="profileTab('overview',this)">◉ Overview</button><button class="profile-tab" onclick="profileTab('properties',this)">⌂ My Properties</button><button class="profile-tab" onclick="showView('referral')">♧ Referrals</button></div>
 <div id="profileOverview" class="profile-pane">
@@ -820,11 +825,6 @@ html,body{max-width:100%;overflow-x:hidden}
     <div class="profile-row"><span>Account Status</span><strong id="profileVerified">Verified</strong></div>
     <div id="profileEditBox" class="profile-edit-box hidden"><label for="profileNameInput">Display name</label><input id="profileNameInput" maxlength="80" placeholder="Your full name"><button class="btn primary" onclick="saveProfileName()">Save name</button><button class="btn ghost" onclick="toggleProfileEdit(false)">Cancel</button></div>
   </div>
-  <section class="panel pz-customer-health" aria-label="Customer Health">
-    <div class="pz-health-head"><h3>Customer Health</h3><span id="customerHealthStatus">ভালো অবস্থা</span></div>
-    <div class="pz-health-score"><strong id="customerHealthScore">100</strong><span>%</span></div>
-    <div class="pz-health-track" role="progressbar" aria-label="Customer Health" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><div id="customerHealthBar" class="pz-health-fill" style="width:100%"></div></div>
-  </section>
   <div class="profile-metrics pz-profile-metrics"><div class="profile-metric"><b>0</b><span>My Properties</span></div><div class="profile-metric"><b>—</b><span>Referrals</span></div><div class="profile-metric"><b>—</b><span>Commission</span></div></div>
   <span id="accountStatus" class="hidden">Sign in to view your account.</span>
   <div class="panel profile-activity pz-profile-activity"><h3>Recent Activity</h3><p class="muted">Your account activity will appear here when these features are available.</p></div>
