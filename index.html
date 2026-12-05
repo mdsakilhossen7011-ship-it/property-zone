@@ -175,8 +175,8 @@ html.pz-lang-loading body{visibility:hidden}
 .menu-backdrop{z-index:19!important}
 .side-menu{z-index:2001!important;right:0!important;top:0!important;visibility:hidden!important;transform:translate3d(105%,0,0)!important;pointer-events:none!important}
 .side-menu.open{visibility:visible!important;transform:translate3d(0,0,0)!important;pointer-events:auto!important}
-html.pz-auth-pending #appMain{visibility:visible!important}
-html.pz-auth-pending #pzBootLoader{display:none!important}
+html.pz-auth-pending #appMain{visibility:hidden!important}
+html.pz-auth-pending #pzBootLoader{display:flex!important;opacity:1!important;visibility:visible!important}
 html.pz-auth-pending #sideMenu{pointer-events:none!important}
 
 /* Mystery Box promotional panel */
@@ -910,13 +910,7 @@ html,body{max-width:100%;overflow-x:hidden}
  const main=document.getElementById('appMain'),loader=document.getElementById('pzBootLoader');
  if(main)main.style.visibility='visible';
  if(loader){loader.style.display='none';loader.style.opacity='0';loader.style.visibility='hidden';loader.setAttribute('aria-hidden','true');}
- // Failsafe: never leave the public site hidden forever if Firebase auth initialization stalls.
- window.setTimeout(function(){
-  if(!document.documentElement.classList.contains('pz-auth-pending'))return;
-  document.documentElement.classList.remove('pz-auth-pending');
-  if(main)main.style.visibility='visible';
-  if(loader){loader.style.display='none';loader.style.opacity='0';loader.style.visibility='hidden';loader.setAttribute('aria-hidden','true');}
- },5000);
+ // Keep the page covered until Firebase confirms the saved session or reports an auth error.
  let wanted='';
  try{
   const referralCode=(new URLSearchParams(location.search).get('ref')||'').trim().toUpperCase();
