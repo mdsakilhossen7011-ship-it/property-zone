@@ -5,6 +5,15 @@ service cloud.firestore {
       return request.auth != null;
     }
 
+
+    // A normal member may access private data only while their member record is active.
+    function activeMember() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/members/$(request.auth.uid))
+        && get(/databases/$(database)/documents/members/$(request.auth.uid)).data.status == "active"
+        && get(/databases/$(database)/documents/members/$(request.auth.uid)).data.active != false;
+    }
+
     // An admin must have an active admin document. Never trust a client-side role alone.
     function isAdmin() {
       return signedIn()
@@ -40,7 +49,7 @@ service cloud.firestore {
     }
 
     match /publicUserIds/{userId} {
-      allow get: if (signedIn() && request.auth.uid == userId) || isAdmin();
+      allow get: if (activeMember() && request.auth.uid == userId) || isAdmin();
       allow list: if isAdmin();
       allow create: if signedIn()
         && request.resource.data.uid == userId
@@ -95,7 +104,7 @@ service cloud.firestore {
     }
 
     match /wallets/{memberId} {
-      allow get: if (signedIn() && request.auth.uid == memberId) || isAdmin();
+      allow get: if (activeMember() && request.auth.uid == memberId) || isAdmin();
       allow list: if isAdmin();
       allow create: if isAdmin()
         && request.resource.data.uid == memberId
@@ -154,8 +163,8 @@ service cloud.firestore {
     }
 
     match /activePackages/{packageId} {
-      allow get, list: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
-      allow create: if signedIn()
+      allow get, list: if isAdmin() || (activeMember() && resource.data.uid == request.auth.uid);
+      allow create: if activeMember()
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.keys().hasOnly(['uid','propertyId','propertyTitle','amountBDT','dailyRate','hourlyRate','termDays','maturityAt','status','startedAt','createdAt'])
         && validPackageAmount(request.resource.data.amountBDT)
@@ -201,7 +210,7 @@ service cloud.firestore {
     }
 
     match /depositTrxIds/{trxDocId} {
-      allow get: if signedIn();
+      allow get: if activeMember();
       allow list: if false;
       allow create: if signedIn()
         && request.resource.data.keys().hasOnly(["uid", "transactionId", "enquiryId", "createdAt"])
@@ -284,12 +293,12 @@ service cloud.firestore {
     }
 
     match /supportChats/{chatId} {
-      allow create: if signedIn() && request.auth.uid == chatId
+      allow create: if activeMember() && request.auth.uid == chatId
         && request.resource.data.uid == chatId
         && request.resource.data.status == "open";
-      allow get: if signedIn() && (request.auth.uid == chatId || isAdmin());
+      allow get: if (activeMember() && request.auth.uid == chatId) || isAdmin();
       allow list: if isAdmin();
-      allow update: if isAdmin() || (signedIn() && request.auth.uid == chatId
+      allow update: if isAdmin() || (activeMember() && request.auth.uid == chatId
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastMessage','updatedAt','status']));
       allow delete: if isAdmin();
       match /messages/{messageId} {
@@ -303,13 +312,13 @@ service cloud.firestore {
             || (request.resource.data.imageData is string && request.resource.data.imageData.size() > 0))
           && request.resource.data.createdAt is timestamp
           && exists(/databases/$(database)/documents/supportChats/$(chatId));
-        allow get, list: if signedIn() && (request.auth.uid == chatId || isAdmin());
+        allow get, list: if (activeMember() && request.auth.uid == chatId) || isAdmin();
         allow update, delete: if false;
       }
     }
 
     match /supportMessages/{messageId} {
-      allow create: if signedIn()
+      allow create: if activeMember()
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.subject is string
         && request.resource.data.message is string
@@ -335,9 +344,9 @@ service cloud.firestore {
       allow create, update, delete: if isAdmin();
     }
     match /referralRegistrations/{code}/members/{memberId} {
-      allow get, list: if isAdmin() || (signedIn()
+      allow get, list: if isAdmin() || (activeMember()
         && get(/databases/$(database)/documents/members/$(request.auth.uid)).data.referralCode == code);
-      allow create: if isAdmin() || (signedIn()
+      allow create: if isAdmin() || (activeMember()
         && request.auth.uid == memberId
         && exists(/databases/$(database)/documents/members/$(memberId))
         && get(/databases/$(database)/documents/members/$(memberId)).data.referredByCode == code
@@ -352,7 +361,7 @@ service cloud.firestore {
     match /referralCodes/{code} {
       allow get: if true;
       allow list: if false;
-      allow create: if isAdmin() || (signedIn()
+      allow create: if isAdmin() || (activeMember()
         && exists(/databases/$(database)/documents/members/$(request.auth.uid))
         && get(/databases/$(database)/documents/members/$(request.auth.uid)).data.referralCode == code
         && request.resource.data.keys().hasAll(['code','active','createdAt'])
