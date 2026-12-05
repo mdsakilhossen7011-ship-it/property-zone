@@ -87,7 +87,7 @@ service cloud.firestore {
         && request.resource.data.emailVerified == false
         && (request.resource.data.phoneNumber == null || request.resource.data.phoneNumber is string)
         && (request.resource.data.referralCode == null || request.resource.data.referralCode is string);
-      allow get: if signedIn() && request.auth.uid == userId;
+      allow get: if activeMember() && request.auth.uid == userId;
       allow list: if false;
       allow update, delete: if false;
     }
@@ -197,7 +197,7 @@ service cloud.firestore {
     }
 
     match /propertySubmissions/{submissionId} {
-      allow create: if signedIn()
+      allow create: if activeMember()
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.status == "pending"
         && request.resource.data.title is string
@@ -212,7 +212,7 @@ service cloud.firestore {
     match /depositTrxIds/{trxDocId} {
       allow get: if activeMember();
       allow list: if false;
-      allow create: if signedIn()
+      allow create: if activeMember()
         && request.resource.data.keys().hasOnly(["uid", "transactionId", "enquiryId", "createdAt"])
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.transactionId is string
@@ -288,7 +288,7 @@ service cloud.firestore {
           )
         );
 
-      allow get, list: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow get, list: if isAdmin() || (activeMember() && resource.data.uid == request.auth.uid);
       allow update, delete: if isAdmin();
     }
 
