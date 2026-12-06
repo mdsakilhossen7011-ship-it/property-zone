@@ -146,7 +146,7 @@ service cloud.firestore {
             == resource.data.balanceBDT - getAfter(/databases/$(database)/documents/activePackages/$(request.resource.data.lastPackagePurchaseId)).data.amountBDT)
         || (activeMember()
           && request.auth.uid == memberId
-          && resource.data.uid == memberId
+          && (!resource.data.keys().hasAny(['uid']) || resource.data.uid == memberId)
           && request.resource.data.uid == memberId
           && resource.data.depositBalanceBDT is number
           && request.resource.data.depositBalanceBDT is number
