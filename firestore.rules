@@ -104,7 +104,7 @@ service cloud.firestore {
     }
 
     match /wallets/{memberId} {
-      allow get: if (activeMember() && request.auth.uid == memberId) || isAdmin();
+      allow get: if (signedIn() && request.auth.uid == memberId) || isAdmin();
       allow list: if isAdmin();
       allow create: if isAdmin()
         && request.resource.data.uid == memberId
@@ -163,7 +163,7 @@ service cloud.firestore {
     }
 
     match /activePackages/{packageId} {
-      allow get, list: if isAdmin() || (activeMember() && resource.data.uid == request.auth.uid);
+      allow get, list: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
       allow create: if activeMember()
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.keys().hasOnly(['uid','propertyId','propertyTitle','amountBDT','dailyRate','hourlyRate','termDays','maturityAt','status','startedAt','createdAt'])
