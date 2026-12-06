@@ -152,7 +152,7 @@ service cloud.firestore {
           && request.resource.data.depositBalanceBDT is number
           && request.resource.data.depositBalanceBDT < resource.data.depositBalanceBDT
           && request.resource.data.lastPackagePurchaseId is string
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['depositBalanceBDT','lastPackagePurchaseId','updatedAt'])
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['uid','depositBalanceBDT','lastPackagePurchaseId','updatedAt'])
           && existsAfter(/databases/$(database)/documents/activePackages/$(request.resource.data.lastPackagePurchaseId))
           && getAfter(/databases/$(database)/documents/activePackages/$(request.resource.data.lastPackagePurchaseId)).data.uid == memberId
           && getAfter(/databases/$(database)/documents/activePackages/$(request.resource.data.lastPackagePurchaseId)).data.status == 'active'
