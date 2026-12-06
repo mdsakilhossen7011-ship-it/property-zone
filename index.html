@@ -1562,9 +1562,10 @@ async function loadWalletAndEarnings(){
    set('dashDepositNote',walletResult.value.exists()&&Number(wallet.balanceBDT||0)>0&&wallet.walletSegregationVersion!==2?'Legacy balance needs admin verification before conversion.':'Deposit funds available for package purchase.');
    set('dashProfitNote','Matured profit available for withdrawal');
   }else{
+   const walletError=String(walletResult.reason?.code||walletResult.reason?.name||'unknown');
    set('dashDepositBalance','Unavailable');set('dashProfitBalance','Unavailable');
-   set('dashDepositNote','Could not read wallet data. Please contact support.');
-   set('dashProfitNote','Wallet data unavailable');
+   set('dashDepositNote','Wallet read failed: '+walletError);
+   set('dashProfitNote','Wallet read failed: '+walletError);
   }
   const profitSettings=profitResult.status==='fulfilled'&&profitResult.value.exists()?profitResult.value.data():{};
   const profitHistory=Array.isArray(profitSettings.history)?profitSettings.history:[];
