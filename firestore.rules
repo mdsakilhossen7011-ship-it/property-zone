@@ -49,7 +49,7 @@ service cloud.firestore {
     }
 
     match /publicUserIds/{userId} {
-      allow get: if (activeMember() && request.auth.uid == userId) || isAdmin();
+      allow get: if (signedIn() && request.auth.uid == userId) || isAdmin();
       allow list: if isAdmin();
       allow create: if activeMember()
         && request.resource.data.uid == userId
