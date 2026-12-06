@@ -740,6 +740,7 @@ html,body{max-width:100%;overflow-x:hidden}
   <div class="dash-earning-card"><span>Today's Earning</span><strong id="dashTodayEarning">৳0</strong><small>Estimated earnings today</small></div>
   <div class="dash-earning-card"><span>Total Earning</span><strong id="dashTotalEarning">৳0</strong><small>Estimated since activation</small></div>
  </div>
+ <div class="panel" style="margin:14px 0"><div class="eyebrow">YOUR PACKAGES</div><h3>Active Packages</h3><p class="muted" id="dashPackageListNote">Loading package information…</p><div id="dashActivePackageList"><p class="muted">Loading…</p></div></div>
  <div class="wallet-shortcuts" aria-label="Wallet actions">
 <button class="wallet-shortcut deposit" type="button" onclick="showView('depositWallet')"><span class="wallet-shortcut-icon">＋</span><span class="wallet-shortcut-copy"><strong>Deposit</strong><small>Add funds to your wallet · BDT ৳</small></span></button>
 <button class="wallet-shortcut withdraw" type="button" onclick="showView('withdrawWallet')"><span class="wallet-shortcut-icon">↗</span><span class="wallet-shortcut-copy"><strong>Withdraw</strong><small>Request a payout · BDT ৳</small></span></button></div>
@@ -1532,41 +1533,91 @@ function propertyProfitBetween(amount,start,end,history,fallbackRate=0.02){
 let walletEarningsRefreshTimer=null;
 async function loadWalletAndEarnings(){
  if(!currentUser)return;
+ const ids=['dashDepositBalance','dashPackageBalance','dashProfitBalance','dashHourlyEarning','dashTodayEarning','dashTotalEarning'];
+ ids.forEach(id=>{const el=document.getElementById(id);if(el)el.textContent='Loading…';});
+ const packageList=document.getElementById('dashActivePackageList');
+ const packageStatus=document.getElementById('dashPackageListNote');
  try{
   const f=await getFirebase(),fs=f.firestore;
-  const [settingsSnap,profitSettingsSnap,walletSnap,packageSnap]=await Promise.all([
+  const reads=await Promise.allSettled([
    fs.getDoc(fs.doc(f.db,'siteSettings','wallet')),
    fs.getDoc(fs.doc(f.db,'siteSettings','propertyProfit')),
    fs.getDoc(fs.doc(f.db,'wallets',currentUser.uid)),
    fs.getDocs(fs.query(fs.collection(f.db,'activePackages'),fs.where('uid','==',currentUser.uid)))
   ]);
-  walletSettingsCache=settingsSnap.exists()?settingsSnap.data():{};
-  const profitSettings=profitSettingsSnap.exists()?profitSettingsSnap.data():{},profitHistory=Array.isArray(profitSettings.history)?profitSettings.history:[];
-  const currentProfitRate=Number.isFinite(Number(profitSettings.dailyRate))?Number(profitSettings.dailyRate):0.02,rate=Number(walletSettingsCache.exchangeRateBDT||0);
-  const wallet=walletSnap.exists()?walletSnap.data():{},deposit=walletSnap.exists()?walletBalanceInBDT(wallet,rate):0,profit=Math.max(0,Number(wallet.profitBalanceBDT||0));
-  const active=packageSnap.docs.map(d=>({id:d.id,...d.data()})).filter(p=>p.status==='active');
-  const packageBalance=active.reduce((sum,p)=>{const amount=Number(p.amountBDT!=null?p.amountBDT:Number(p.amountUSD||0)*Number(p.exchangeRateBDT||rate));return sum+(Number.isFinite(amount)&&amount>0?amount:0);},0);
-  const now=Date.now(),dayStart=new Date();dayStart.setHours(0,0,0,0);let hourly=0,today=0,total=0;
+  const [settingsResult,profitResult,walletResult,packagesResult]=reads;
+  const money=n=>'৳'+Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const set=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value;};
+  if(settingsResult.status==='fulfilled'){
+   const snap=settingsResult.value;walletSettingsCache=snap.exists()?snap.data():{};
+  }else{walletSettingsCache={};set('dashDepositNote','Wallet settings could not be loaded.');}
+  const rate=Number(walletSettingsCache.exchangeRateBDT||0);
+  let wallet={},walletAvailable=walletResult.status==='fulfilled';
+  if(walletAvailable)wallet=walletResult.value.exists()?walletResult.value.data():{};
+  else console.warn('Dashboard wallet read failed:',walletResult.reason);
+  if(walletAvailable){
+   const deposit=walletResult.value.exists()?walletBalanceInBDT(wallet,rate):0;
+   set('dashDepositBalance',money(deposit));
+   set('dashProfitBalance',money(Math.max(0,Number(wallet.profitBalanceBDT||0))));
+   set('dashDepositNote',walletResult.value.exists()&&Number(wallet.balanceBDT||0)>0&&wallet.walletSegregationVersion!==2?'Legacy balance needs admin verification before conversion.':'Deposit funds available for package purchase.');
+   set('dashProfitNote','Matured profit available for withdrawal');
+  }else{
+   set('dashDepositBalance','Unavailable');set('dashProfitBalance','Unavailable');
+   set('dashDepositNote','Could not read wallet data. Please contact support.');
+   set('dashProfitNote','Wallet data unavailable');
+  }
+  const profitSettings=profitResult.status==='fulfilled'&&profitResult.value.exists()?profitResult.value.data():{};
+  const profitHistory=Array.isArray(profitSettings.history)?profitSettings.history:[];
+  const currentProfitRate=Number.isFinite(Number(profitSettings.dailyRate))?Number(profitSettings.dailyRate):0.02;
+  let active=[];
+  if(packagesResult.status==='fulfilled'){
+   active=packagesResult.value.docs.map(d=>({id:d.id,...d.data()})).filter(p=>p.status==='active');
+   const packageBalance=active.reduce((sum,p)=>{
+    const amount=Number(p.amountBDT!=null?p.amountBDT:Number(p.amountUSD||0)*Number(p.exchangeRateBDT||rate));
+    return sum+(Number.isFinite(amount)&&amount>0?amount:0);
+   },0);
+   set('dashPackageBalance',money(packageBalance));
+   set('dashPackageNote',active.length+' active package(s)');
+   if(packageStatus)packageStatus.textContent=active.length+' active package(s)';
+   if(packageList){
+    packageList.replaceChildren();
+    if(!active.length){const empty=document.createElement('p');empty.className='muted';empty.textContent='No active packages found.';packageList.appendChild(empty);}
+    active.sort((a,b)=>(b.startedAt?.seconds||0)-(a.startedAt?.seconds||0)).forEach(p=>{
+     const card=document.createElement('div');card.className='profile-row';
+     const info=document.createElement('div');
+     const name=document.createElement('strong');name.textContent=p.propertyTitle||p.propertyId||'Investment package';
+     const meta=document.createElement('small');meta.textContent=money(Number(p.amountBDT!=null?p.amountBDT:Number(p.amountUSD||0)*Number(p.exchangeRateBDT||rate)))+' · '+Math.max(1,Number(p.termDays||30))+' days';
+     info.append(name,document.createElement('br'),meta);
+     const status=document.createElement('span');status.textContent='Active';
+     card.append(info,status);packageList.appendChild(card);
+    });
+   }
+  }else{
+   console.warn('Dashboard active package read failed:',packagesResult.reason);
+   set('dashPackageBalance','Unavailable');set('dashPackageNote','Could not load packages.');
+   if(packageStatus)packageStatus.textContent='Could not load your packages. Please contact support.';
+   if(packageList)packageList.textContent='Package information is temporarily unavailable.';
+  }
+  let hourly=0,today=0,total=0;
+  const now=Date.now(),dayStart=new Date();dayStart.setHours(0,0,0,0);
   active.forEach(p=>{
-   const amount=Number(p.amountBDT!=null?p.amountBDT:Number(p.amountUSD||0)*Number(p.exchangeRateBDT||rate)),started=p.startedAt?.toMillis?.()||now;
+   const amount=Number(p.amountBDT!=null?p.amountBDT:Number(p.amountUSD||0)*Number(p.exchangeRateBDT||rate));
+   const started=p.startedAt?.toMillis?.()||now;
    if(!Number.isFinite(amount)||amount<=0)return;
    const maturity=started+Math.max(1,Number(p.termDays||30))*24*60*60*1000,earningEnd=Math.min(now,maturity);
    if(earningEnd>now-1)hourly+=amount*currentProfitRate/24;
    today+=propertyProfitBetween(amount,Math.max(started,dayStart.getTime()),earningEnd,profitHistory,Number(p.dailyRate)||0.02);
    total+=propertyProfitBetween(amount,started,earningEnd,profitHistory,Number(p.dailyRate)||0.02);
   });
-  const money=n=>'৳'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
-  document.getElementById('dashDepositBalance').textContent=money(deposit);
-  document.getElementById('dashPackageBalance').textContent=money(packageBalance);
-  document.getElementById('dashProfitBalance').textContent=money(profit);
-  const legacyNote=walletSnap.exists()&&Number(wallet.balanceBDT||0)>0&&wallet.walletSegregationVersion!==2?'Legacy wallet funds may include earlier combined earnings; verify before reclassifying.':'Deposit funds available for package purchase.';
-  document.getElementById('dashDepositNote').textContent=legacyNote;
-  document.getElementById('dashPackageNote').textContent=active.length+' active package(s)';
-  document.getElementById('dashProfitNote').textContent='Matured profit available for withdrawal';
-  document.getElementById('dashHourlyEarning').textContent=money(hourly);
-  document.getElementById('dashTodayEarning').textContent=money(today);
-  document.getElementById('dashTotalEarning').textContent=money(total);
- }catch(e){['dashDepositBalance','dashPackageBalance','dashProfitBalance','dashHourlyEarning','dashTodayEarning','dashTotalEarning'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent='—'});console.warn('Wallet and earnings could not load:',e);}
+  set('dashHourlyEarning',packagesResult.status==='fulfilled'?money(hourly):'Unavailable');
+  set('dashTodayEarning',packagesResult.status==='fulfilled'?money(today):'Unavailable');
+  set('dashTotalEarning',packagesResult.status==='fulfilled'?money(total):'Unavailable');
+ }catch(e){
+  ids.forEach(id=>{const el=document.getElementById(id);if(el)el.textContent='Unavailable';});
+  if(packageStatus)packageStatus.textContent='Could not load package information.';
+  if(packageList)packageList.textContent='Package information is temporarily unavailable.';
+  console.warn('Wallet and earnings could not load:',e);
+ }
 }
 
 function startWalletEarningsRefresh(){
