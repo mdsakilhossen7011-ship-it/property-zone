@@ -1554,7 +1554,7 @@ async function loadWalletAndEarnings(){
   const rate=Number(walletSettingsCache.exchangeRateBDT||0);
   let wallet={},walletAvailable=walletResult.status==='fulfilled';
   if(walletAvailable)wallet=walletResult.value.exists()?walletResult.value.data():{};
-  else console.warn('Dashboard wallet read failed:',walletResult.reason);
+  else{console.error('Dashboard wallet read failed:',walletResult.reason);const walletError=String(walletResult.reason?.code||walletResult.reason?.name||'unknown');set('dashDepositNote','Wallet read error: '+walletError);set('dashProfitNote','Wallet read error: '+walletError);}
   if(walletAvailable){
    const deposit=walletResult.value.exists()?walletBalanceInBDT(wallet,rate):0;
    set('dashDepositBalance',money(deposit));
@@ -1593,8 +1593,9 @@ async function loadWalletAndEarnings(){
     });
    }
   }else{
-   console.warn('Dashboard active package read failed:',packagesResult.reason);
-   set('dashPackageBalance','Unavailable');set('dashPackageNote','Could not load packages.');
+   console.error('Dashboard active package read failed:',packagesResult.reason);
+   const packageError=String(packagesResult.reason?.code||packagesResult.reason?.name||'unknown');
+   set('dashPackageBalance','Unavailable');set('dashPackageNote','Package read error: '+packageError);
    if(packageStatus)packageStatus.textContent='Could not load your packages. Please contact support.';
    if(packageList)packageList.textContent='Package information is temporarily unavailable.';
   }
