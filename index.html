@@ -1173,7 +1173,7 @@ async function requestPropertyPurchase(propertyId,packageAmount){
     if(!Number.isFinite(propertyDailyRate)||propertyDailyRate<0||propertyDailyRate>1)throw new Error('Property profit rate is not configured correctly.');
     const balance=walletSnap.exists()?walletBalanceInBDT(walletSnap.data(),rate):0;
     if(balance+0.000001<amountBDT)throw new Error('Insufficient wallet balance. Please deposit funds first.');
-    tx.update(walletRef,{depositBalanceBDT:Math.round((balance-amountBDT)*100)/100,lastPackagePurchaseId:packageRef.id,updatedAt:fs.serverTimestamp()});
+    tx.update(walletRef,{uid:currentUser.uid,depositBalanceBDT:Math.round((balance-amountBDT)*100)/100,lastPackagePurchaseId:packageRef.id,updatedAt:fs.serverTimestamp()});
     tx.set(packageRef,{uid:currentUser.uid,propertyId,propertyTitle:p.name,amountBDT,dailyRate:propertyDailyRate,hourlyRate:propertyDailyRate/24,termDays:30,maturityAt:new Date(Date.now()+30*24*60*60*1000),status:'active',startedAt:fs.serverTimestamp(),createdAt:fs.serverTimestamp()});
    });
    pzActionStatus(status,'Package of ৳'+Number(packageAmount).toLocaleString('en-US')+' activated successfully.');
