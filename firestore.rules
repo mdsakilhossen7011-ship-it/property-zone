@@ -296,7 +296,7 @@ service cloud.firestore {
       allow create: if activeMember() && request.auth.uid == chatId
         && request.resource.data.uid == chatId
         && request.resource.data.status == "open";
-      allow get: if (activeMember() && request.auth.uid == chatId) || isAdmin();
+      allow get: if (signedIn() && request.auth.uid == chatId) || isAdmin();
       allow list: if isAdmin();
       allow update: if isAdmin() || (activeMember() && request.auth.uid == chatId
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastMessage','updatedAt','status']));
@@ -311,7 +311,7 @@ service cloud.firestore {
             || (request.resource.data.imageData is string && request.resource.data.imageData.size() > 0))
           && request.resource.data.createdAt is timestamp
           && exists(/databases/$(database)/documents/supportChats/$(chatId));
-        allow get, list: if (activeMember() && request.auth.uid == chatId) || isAdmin();
+        allow get, list: if (signedIn() && request.auth.uid == chatId) || isAdmin();
         allow update, delete: if false;
       }
     }
