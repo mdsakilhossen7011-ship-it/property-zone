@@ -1707,7 +1707,7 @@ async function loadPublicWebsiteSettings(db,fs){
    document.title='Property Zone | Property Marketplace';
    const brand=document.getElementById('siteBrandName');if(brand)brand.textContent='Property Zone';
   }
-  if(s.description){const meta=document.getElementById('siteMetaDescription');if(meta)meta.content=s.description;}
+  {const meta=document.getElementById('siteMetaDescription');if(meta)meta.content=(s.description&&!/(prologis|\bPLD\b)/i.test(s.description))?s.description:'Property Zone property marketplace';}
   if(s.logoUrl){
    const logo=document.getElementById('siteBrandLogo');
    if(logo){logo.innerHTML='';const img=document.createElement('img');img.src=s.logoUrl;img.alt='Website logo';img.style.cssText='width:100%;height:100%;object-fit:contain;border-radius:inherit';logo.appendChild(img);logo.style.background='transparent';}
