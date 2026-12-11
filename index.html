@@ -1134,67 +1134,17 @@ function openProperty(id){
 }
 async function showPropertyPackages(propertyId){
  const list=document.getElementById('propertyPackageList');
- const balanceBox=document.getElementById('propertyInvestedBalance');
- const buyButton=document.getElementById('buyPropertyButton');
- if(!list)return;
- list.style.display='block';
- // Load the live admin-controlled daily rate and update the visible package cards.
- try{
-  const rateFirebase=await getFirebase(),rateSnap=await rateFirebase.firestore.getDoc(rateFirebase.firestore.doc(rateFirebase.db,'siteSettings','propertyProfit'));
-  const rateData=rateSnap.exists()?rateSnap.data():{},dailyRate=Number.isFinite(Number(rateData.dailyRate))?Number(rateData.dailyRate):0.02;
-  if(dailyRate<0||dailyRate>1)throw new Error('Invalid daily property profit rate.');
-  list.querySelectorAll('[data-pz-package-rate]').forEach(el=>{el.textContent=pzApplyTranslation((dailyRate*100)+'% Daily · 30 Days');});
-  list.querySelectorAll('[data-pz-package-daily]').forEach((el)=>{const card=el.closest('.panel'),amount=Number(card?.querySelector('h3')?.textContent?.replace(/[^0-9.]/g,'' )||0);el.textContent=pzApplyTranslation('Daily calculation:')+' ৳'+(amount*dailyRate).toLocaleString('en-US',{maximumFractionDigits:2});});
- }catch(rateError){console.warn('Could not load live property profit rate for package display:',rateError);}
- if(buyButton)buyButton.textContent='✓ PACKAGES AVAILABLE';
- if(!balanceBox)return;
- if(!currentUser){balanceBox.textContent='Invested Balance: Log in to view your active package balance.';return;}
- balanceBox.textContent='Invested Balance: Loading…';
- try{
-  const f=await getFirebase(),fs=f.firestore;
-  const snap=await fs.getDocs(fs.query(fs.collection(f.db,'activePackages'),fs.where('uid','==',currentUser.uid)));
-   let invested=0;
-   const rate=walletExchangeRate();
-   snap.forEach(d=>{const p=d.data();if(p.propertyId===propertyId&&p.status==='active')invested+=Math.max(0,Number(p.amountBDT)||(Number(p.amountUSD||0)*rate));});
-   balanceBox.textContent='Invested Balance (this property): ৳'+invested.toLocaleString('en-US',{maximumFractionDigits:0});
- }catch(e){
-  balanceBox.textContent='Invested Balance: Could not load right now. Please try again.';
-  console.warn('Property invested balance could not load:',e);
+ if(list){
+  list.style.display='block';
+  list.textContent='Package activation is temporarily unavailable while the service is reviewed.';
  }
+ const balanceBox=document.getElementById('propertyInvestedBalance');
+ if(balanceBox)balanceBox.textContent='Package information is temporarily unavailable.';
 }
 async function requestPropertyPurchase(propertyId,packageAmount){
-  const status=document.getElementById('packageRequestStatus'+packageAmount),p=properties.find(x=>x.id===propertyId);
-  if(!p||!status)return;
-  if(!currentUser){setStatus('Please log in to activate a package.',true);showView('login');return;}
-  const allowed=[1000,2000,5000,10000,20000,50000];
-  if(!allowed.includes(Number(packageAmount))){pzActionStatus(status,'Invalid package selected.',true);return;}
-  const buttons=document.querySelectorAll('#propertyPackageList button');buttons.forEach(b=>b.disabled=true);
-  status.textContent='Checking package and wallet balance…';
-  try{
-   await loadWalletSettings('deposit');
-   const rate=walletExchangeRate();
-   const amountBDT=Number(packageAmount);
-   if(!Number.isSafeInteger(amountBDT)||amountBDT<=0)throw new Error('Invalid package amount.');
-   const f=await getFirebase(),fs=f.firestore,walletRef=fs.doc(f.db,'wallets',currentUser.uid),packageRef=fs.doc(fs.collection(f.db,'activePackages'));
-   await fs.runTransaction(f.db,async tx=>{
-    const profitSettingsRef=fs.doc(f.db,'siteSettings','propertyProfit');
-    const [walletSnap,profitSettingsSnap]=await Promise.all([tx.get(walletRef),tx.get(profitSettingsRef)]);
-    const propertyDailyRate=profitSettingsSnap.exists()?Number(profitSettingsSnap.data().dailyRate):0.02;
-    if(!Number.isFinite(propertyDailyRate)||propertyDailyRate<0||propertyDailyRate>1)throw new Error('Property profit rate is not configured correctly.');
-    const balance=walletSnap.exists()?Number(walletSnap.data().depositBalanceBDT):0;
-    if(!Number.isFinite(balance)||balance<0)throw new Error('Deposit Balance is invalid.');
-    if(balance+0.000001<amountBDT)throw new Error('Insufficient wallet balance. Please deposit funds first.');
-    // Keep the exact stored balance precision so this value matches the Firestore rule's
-    // resource.data.depositBalanceBDT - package.amountBDT comparison.
-    tx.update(walletRef,{uid:currentUser.uid,depositBalanceBDT:balance-amountBDT,lastPackagePurchaseId:packageRef.id,updatedAt:fs.serverTimestamp()});
-    tx.set(packageRef,{uid:currentUser.uid,propertyId,propertyTitle:p.name,amountBDT,dailyRate:propertyDailyRate,hourlyRate:propertyDailyRate/24,termDays:30,maturityAt:new Date(Date.now()+30*24*60*60*1000),status:'active',startedAt:fs.serverTimestamp(),createdAt:fs.serverTimestamp()});
-   });
-   pzActionStatus(status,'Package of ৳'+Number(packageAmount).toLocaleString('en-US')+' activated successfully.');
-   await loadDashboardStats();await loadWalletAndEarnings();
-  }catch(e){pzActionStatus(status,e.message||'Could not activate package.',true);}
-  finally{buttons.forEach(b=>b.disabled=false);}
+ const status=document.getElementById('packageRequestStatus'+packageAmount);
+ if(status)status.textContent='New package purchases are temporarily unavailable while the service is reviewed.';
 }
-
 
 
 function withdrawAccountPrompt(method){
