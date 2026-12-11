@@ -991,6 +991,15 @@ html,body{max-width:100%;overflow-x:hidden}
 let properties=[];let filter="All",currentUser=null,currentMemberStatus=null,authReady=false;let walletSettingsCache=null;
 function formatPropertyPrice(value,currency='BDT'){const raw=String(value??'').trim();if(!raw||/price on request/i.test(raw))return raw||'Price on request';const nums=raw.match(/\d[\d,]*(?:\.\d+)?/g);if(!nums)return raw;const rate=walletExchangeRate();if(currency!=='BDT'&&(!Number.isFinite(rate)||rate<=0))return 'Price on request';const fmt=n=>'৳'+(Number(n.replace(/,/g,''))*(currency==='BDT'?1:rate)).toLocaleString(pzLanguage==='bn'?'bn-BD':'en-US',{maximumFractionDigits:0});return nums.length===1?fmt(nums[0]):nums.map(fmt).join(' – ')}
 function escapeHTML(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
+function pzSafePublicLink(value){
+ try{
+  const u=new URL(String(value||''));
+  if(u.protocol!=='https:')return '';
+  const host=u.hostname.toLowerCase();
+  const allowed=['prologisincpld.com','www.prologisincpld.com','facebook.com','www.facebook.com','m.facebook.com','instagram.com','www.instagram.com','youtube.com','www.youtube.com','youtu.be','t.me','telegram.me','wa.me','chat.whatsapp.com'];
+  return allowed.some(d=>host===d||host.endsWith('.'+d))?u.href:'';
+ }catch(e){return ''}
+}
 function updatePropertyTypeOptions(){const select=document.getElementById('propertyTypeFilter');if(!select)return;const chosen=select.value||'All',types=[...new Set(properties.map(p=>String(p.type||'Property').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));select.innerHTML='<option value="All">'+escapeHTML(pzApplyTranslation('All property types'))+'</option>'+types.map(t=>{const p=properties.find(x=>x.type===t);return '<option value="'+escapeHTML(t)+'">'+escapeHTML(pzLocalizedField({type:t,typeBn:p?.typeBn||'',typeEn:p?.typeEn||''},'type'))+'</option>';}).join('');select.value=types.includes(chosen)?chosen:'All'}
 function clearPropertyFilters(){const search=document.getElementById('search'),type=document.getElementById('propertyTypeFilter'),sort=document.getElementById('propertySort');if(search)search.value='';if(type)type.value='All';if(sort)sort.value='relevance';filter='All';document.querySelectorAll('.filters .btn').forEach((b,i)=>{b.classList.toggle('primary',i===0);b.setAttribute('aria-pressed',String(i===0))});renderProperties()}
 function pzTranslatePropertyText(value){return pzApplyTranslation(String(value??''));}
@@ -1679,7 +1688,7 @@ async function loadPublicOffers(db,fs){
    const title=document.createElement("h3");title.textContent=pzLocalizedField({...o,title:o.title||(pzLanguage==='bn'?'বিশেষ অফার':'Special Offer')},'title');title.style.cssText="margin:0 0 8px;font:22px Georgia";
    const desc=document.createElement("p");desc.className="muted";desc.textContent=pzLocalizedField(o,'description');desc.style.whiteSpace="pre-wrap";
    body.append(title,desc);
-   if(o.buttonUrl){try{const u=new URL(o.buttonUrl);if(["https:","http:"].includes(u.protocol)){const link=document.createElement("a");link.className="btn primary";link.href=u.href;link.target="_blank";link.rel="noopener noreferrer";link.textContent=pzLocalizedField({...o,buttonText:o.buttonText||(pzLanguage==='bn'?'আরও জানুন':'Learn more')},'buttonText');link.style.display="inline-block";link.style.marginTop="8px";body.appendChild(link);}}catch(e){}}
+   if(o.buttonUrl){const safeUrl=pzSafePublicLink(o.buttonUrl);if(safeUrl){const link=document.createElement("a");link.className="btn primary";link.href=safeUrl;link.target="_blank";link.rel="noopener noreferrer";link.textContent=pzLocalizedField({...o,buttonText:o.buttonText||(pzLanguage==='bn'?'আরও জানুন':'Learn more')},'buttonText');link.style.display="inline-block";link.style.marginTop="8px";body.appendChild(link);}}
    card.appendChild(body);grid.appendChild(card);
   });
  }catch(e){grid.innerHTML='<p class="muted">Offers are temporarily unavailable.</p>';console.warn("Public offers could not load:",e);}
@@ -1694,7 +1703,7 @@ async function loadPublicMysteryBox(db,fs){
   document.getElementById('mysteryBoxAmount').textContent='৳'+amount.toLocaleString('en-US')+' REWARD';
   document.getElementById('mysteryBoxNote').textContent=(Number(s.claimLimit)>0?'Limited to first '+Math.floor(Number(s.claimLimit))+' claims · ':'')+(s.note||'Free Telegram claim required');
   const btn=document.getElementById('mysteryBoxOpenButton');
-  btn.onclick=()=>{if(s.telegramUrl){window.open(s.telegramUrl,'_blank','noopener,noreferrer');}else{alert('Mystery Box claim link will be available soon.');}};
+  btn.onclick=()=>{const safeUrl=pzSafePublicLink(s.telegramUrl);if(safeUrl&&/^https:\/\/(t\.me|telegram\.me)\//i.test(safeUrl)){window.open(safeUrl,'_blank','noopener,noreferrer');}else{alert('Mystery Box claim link will be available soon.');}};
   section.style.display='block';
  }catch(e){section.style.display='none';console.warn('Mystery Box settings could not load:',e);}
 }
